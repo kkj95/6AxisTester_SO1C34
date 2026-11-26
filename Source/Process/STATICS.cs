@@ -222,7 +222,6 @@ namespace FZ4P
             {
                 MCUH503 = new H503_AKM(DrvIC, dln_control);
             }
-
             else
             {
                 MCUH503 = new H503_DW(DW9836, dln_control);
