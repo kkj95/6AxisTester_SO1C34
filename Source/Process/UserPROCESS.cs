@@ -113,7 +113,7 @@ namespace FZ4P
             //CollectionHelper.FindCollection(ItemList, "OIS Phase Margin", OISPM);
             //CollectionHelper.FindCollection(ItemList, "OIS Gain Margin Low", OISGM_LOW);
             //CollectionHelper.FindCollection(ItemList, "OIS Phase Margin Low", OISPM_LOW);
-            //CollectionHelper.FindCollection(ItemList, "SineWave Test", OISSineWave);
+            CollectionHelper.FindCollection(ItemList, "SineWave Test", OISSineWave);
             //CollectionHelper.FindCollection(ItemList, "Ringing Test", OISRinging);
         }
 

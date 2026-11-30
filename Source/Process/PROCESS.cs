@@ -1928,8 +1928,19 @@ namespace FZ4P
                         }
                         else
                         {
-                            DrvIC.OISOnOff(j, true);
-                            DrvIC.SetManualDrvModeXY(j, OISXCenter, OISYCenter);
+                            var CheckedFlg = DrvIC.ReadModeRegister((int)AxisTypeDW.AxisX, 0x1A);
+
+                            if (CheckedFlg)
+                            {
+                                DrvIC.PID_Load((int)AxisTypeDW.AxisX);
+                                Thread.Sleep(100);
+                                DrvIC.OISOnOff(j, true);
+                                //DrvIC.SetManualDrvModeXY(j, OISXCenter, OISYCenter);
+                            }
+                            else
+                            {
+                                AddLog(ch, $"Mode Register(0x03) NG");
+                            }
                         }
 
                         DrvIC.AFOnOff(j, true);
@@ -3109,10 +3120,6 @@ namespace FZ4P
                                 }
                                 break;
                         }
-
-
-
-
                     }
 
                     log += $"{STATIC.PosturePos},";
@@ -3228,41 +3235,6 @@ namespace FZ4P
         }
         public void Act_ScanCodeAKM(int port, string testItem, int InspCnt)
         {
-            //ScanByPassModeOnOff(testItem, true);
-            //Thread.Sleep(500);
-            //if (testItem.Contains("OIS X Scan"))
-            //{
-            //    var loopBackData = STATIC.Process.DrvIC.LiearCompEnable((int)AxisTypeDW.AxisX, true);
-            //    AddLog(0, $"LiearComp Enable{loopBackData}");
-
-            //    var realX = DWDrvIC.LiearCompRead(0);
-            //    var realY = DWDrvIC.LiearCompRead(1);
-
-            //    AddLog(0, $"RealValueChecked X \t RealValueCehcked X");
-            //    for (int i = 0; i < realX.Count; i++)
-            //    {
-            //        AddLog(0, $"{realX[i].ToString("F2")}\t{realY[i].ToString("F2")}");
-            //    }
-            //    AddLog(0, $"END");
-            //}
-            //else if (testItem.Contains("OIS Y Scan"))
-            //{
-            //    var loopBackData = STATIC.Process.DWDrvIC.LiearCompEnable((int)AxisTypeDW.AxisY, true);
-            //    AddLog(0, $"LiearComp Enable{loopBackData}");
-
-            //    var realX = DWDrvIC.LiearCompRead(0);
-            //    var realY = DWDrvIC.LiearCompRead(1);
-
-            //    AddLog(0, $"RealValueChecked X \t RealValueCehcked X");
-            //    for (int i = 0; i < realX.Count; i++)
-            //    {
-            //        AddLog(0, $"{realX[i].ToString("F2")}\t{realY[i].ToString("F2")}");
-            //    }
-            //    AddLog(0, $"END");
-            //}
-
-
-
             MakeWaveform(testItem);
             LEDs_All_On(port, true);
             Process_ScanCodeTest(port, testItem, InspCnt);

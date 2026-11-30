@@ -1,5 +1,6 @@
 ﻿using FZ4P.DriverIc.I2CBase.Interfaces;
 using FZ4P.DriverIc.Interfaces;
+using FZ4P.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,7 +32,6 @@ namespace FZ4P.DriverIc.OISIC
 
             return result;
         }
-
         public override bool ReadArray(int ch, int slaveAddr, int memAddr, int memCnt, byte[] data, bool logAction = true)
         {
             bool result = base.ReadArray(ch, slaveAddr, memAddr, memCnt, data);
@@ -42,7 +42,6 @@ namespace FZ4P.DriverIc.OISIC
 
             return result;
         }
-
 
         #region AF Function
         public int AF_Addr => base.AFSlaveAddr;
@@ -195,8 +194,8 @@ namespace FZ4P.DriverIc.OISIC
         {
             if (isOn)
             {
-                _controls.WriteByte( OISX_Addr, (int)RegisterMap7326.Mode, 1, 0x03 );
-                _controls.WriteByte( OISY_Addr, (int)RegisterMap7326.Mode, 1, 0x03 );
+                _controls.WriteByte( OISX_Addr, (int)RegisterMap7326.Mode, 1, 0x00 );
+                _controls.WriteByte( OISY_Addr, (int)RegisterMap7326.Mode, 1, 0x00 );
             }
             else
             {
@@ -230,9 +229,24 @@ namespace FZ4P.DriverIc.OISIC
             return (short)ReadData;
         }
 
+        public void PID_Load(int axis)
+        {
+            int SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+            _controls.WriteByte(SlaveID, (int)RegisterMap7326.PID_Param_Load, 1, (byte)0x01);
+        }
+
+        public bool ReadModeRegister(int axis, byte sourceByte)
+        {
+            int SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+            var targetValue = _controls.ReadByte(SlaveID, (int)RegisterMap7326.STORE_PROD_ID, 1);
+
+            if (sourceByte == targetValue)
+                return true;
+            else
+                return false;
+        }
         public bool SetManualDrvModeXY(int ch, int MidCodeX, int MidCodeY)
         {
-            bool flag = false;
             OISMove(ch, MidCodeX, MidCodeY);
             return true;
         }
@@ -269,6 +283,19 @@ namespace FZ4P.DriverIc.OISIC
 
             return bResult;
         }
+        public void Set_PT(int axis, bool OnOff)
+        {
+            var SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+
+            if (!OnOff)
+            {
+                _controls.WriteByte(SlaveID, (int)RegisterMap7326.PT_REGISTER, 1, 0x3B);
+            }
+            else
+            {
+                _controls.WriteByte(SlaveID, (int)RegisterMap7326.PT_REGISTER, 1, 0x00);
+            }
+        }
         #endregion
 
         #region FRA Function
@@ -290,7 +317,10 @@ namespace FZ4P.DriverIc.OISIC
 
         public void Echo_Board_SetParameter(Echo_ParamBase param)
         {
-            throw new NotImplementedException();
+            if (param is AMA_TestSetting_Params amaparam)
+            {
+                set_setting_mode(amaparam.Target_slave_id_X);
+            }
         }
 
         public void Echo_Board_Select_Ch(int ch)
@@ -339,6 +369,81 @@ namespace FZ4P.DriverIc.OISIC
         public void Set_init()
         {
             throw new NotImplementedException();
+        }
+
+        private void set_setting_mode(int slave)
+        {
+            _controls.WriteByte(slave, (int)RegisterMap7326.Mode, 1, 0x40);  // Standby mode of IC
+            Thread.Sleep(1);
+            _controls.WriteByte(slave, (int)RegisterMap7326.PT_REGISTER, 1, 0x3B);  // set setting mode of IC
+        }
+
+        private void FRA_mode_enable(char slave)
+        {
+            _controls.WriteByte(0x28, 0x56, 1, 0x80);  // OFFSET
+            _controls.WriteByte(0x28, 0xAD, 1, 0x02);
+            Thread.Sleep(5);
+
+            //for 1.0MHz communication
+            _controls.WriteByte(0x28, 0x54, 1, 0x0A);
+            _controls.WriteByte(0x28, 0x55, 1, 0x00);
+            Thread.Sleep(5);
+
+            _controls.ReadByte(slave, 0x4C, 1);  // FRA mode enable check
+
+            _controls.WriteByte(0x28, 0xA8, 1, 0xC5);
+            Thread.Sleep(100);
+        }
+
+        private void FRA_mode_disable()
+        {
+            _controls.WriteByte(0x28, 0xA8, 1, 0x00);
+            _controls.WriteByte(0x28, 0xAF, 1, 0xEE); //software reset for driver IC
+            Thread.Sleep(1);
+            _controls.WriteByte(0x28, 0xAD, 1, 0xFF);
+            Thread.Sleep(15);
+        }
+
+        void set_amp(int amp_value)
+        {
+            int amp_value_MSB = (int)(amp_value / 4);
+            //int amp_value_LSB = mod(amp_value, 4) * 64;
+            int amp_value_LSB = (amp_value % 4) * 64;
+            //??
+            //I2C_write_2byte(0x28, 0x52, amp_MSB, amp_LSB);
+        }
+
+        double read_gain_value()
+        {
+            int gain_value_1 = _controls.ReadByte(0x28, 0x94, 1);
+            int gain_value_2 = _controls.ReadByte(0x28, 0x96, 1);
+            //gain_value_dB = 20 * log10 * (((double)gain_value_1 * 256.0 + (double)gain_value_2) / 65536.0);
+            double gain_value_dB = 20.0 * Math.Log10( ((double)gain_value_1 * 256.0 + (double)gain_value_2) / 65536.0 );
+            return gain_value_dB; // unit: dB
+        }
+        double read_phase_value()
+        {
+            double phase_value;
+            phase_value = (double)((_controls.ReadByte(0x28, 0x98, 1)<<8) + _controls.ReadByte(0x28, 0x99, 1));
+            phase_value /= 128.0;
+            if (phase_value > 256)
+                phase_value -= 512;
+            return phase_value;  // unit :deg
+        }
+        void Software_reset()
+        {
+            _controls.WriteByte(0x28, 0x00, 1, 0x01);  // reset command
+            _controls.WriteByte(0x28, 0x00, 1,0x00);  // reset release
+            Thread.Sleep(10);
+        }
+        void Check_date_code()
+        {
+            int jic_year;
+            int jic_month;
+            int jic_day;
+            jic_year = _controls.ReadByte(0x28, 0x05, 1);  // Read Jic file Year
+            jic_month = _controls.ReadByte(0x28, 0x06, 1);  // Read Jic file Month
+            jic_day = _controls.ReadByte(0x28, 0x07, 1);  // Read Jic file Date
         }
     }
 }

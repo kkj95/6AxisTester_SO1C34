@@ -109,8 +109,10 @@ namespace FZ4P.UI
         {
             if (AxisType == 0)
                 return _oISFunction.OISX_Addr;
-            else
+            else if(AxisType == 1)
                 return _oISFunction.OISY_Addr;
+            else
+                return 0x4F;
         }
 
         private void F_Manaul_Register_FormClosing(object sender, FormClosingEventArgs e)

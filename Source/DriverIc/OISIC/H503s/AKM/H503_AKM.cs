@@ -27,7 +27,9 @@ namespace FZ4P.DriverIc.OISIC.H503s.AKM
         }
         public override ushort GetVersionChecked(AxisTypeDW axisTypeDW)
         {
-            return 0x00;
+            int slaveId = GetAxisTypeID(axisTypeDW);
+            var readWord = _controls.Read2Byte(slaveId, 0xD0, 1);
+            return readWord;
         }
         public override void SetSWReset(bool OnOff)
         {

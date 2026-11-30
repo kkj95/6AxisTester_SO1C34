@@ -1993,7 +1993,6 @@ namespace FZ4P
             //{
             //    STATIC.clientPipe.ReciveEvent += RecivePipeMessage;
             //}
-
         }
 
         private void RecivePipeMessage(object sender, PipeMessageEventArgs e)
