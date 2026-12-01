@@ -108,13 +108,13 @@ namespace FZ4P
             CollectionHelper.FindCollection(ItemList, "OIS X Scan", Act_ScanCodeAKM);
             CollectionHelper.FindCollection(ItemList, "OIS Y Scan", Act_ScanCodeAKM);
             CollectionHelper.FindCollection(ItemList, "OIS HallCalibration", Act_OISHallCalubration);
-            //CollectionHelper.FindCollection(ItemList, "OIS LinearityCompensation", Act_OISLinComp);
+            CollectionHelper.FindCollection(ItemList, "OIS LinearityCompensation", Act_OISLinComp);
             //CollectionHelper.FindCollection(ItemList, "OIS Gain Margin", OISGM);
             //CollectionHelper.FindCollection(ItemList, "OIS Phase Margin", OISPM);
             //CollectionHelper.FindCollection(ItemList, "OIS Gain Margin Low", OISGM_LOW);
             //CollectionHelper.FindCollection(ItemList, "OIS Phase Margin Low", OISPM_LOW);
-            CollectionHelper.FindCollection(ItemList, "SineWave Test", OISSineWave);
-            //CollectionHelper.FindCollection(ItemList, "Ringing Test", OISRinging);
+            CollectionHelper.FindCollection(ItemList, "SineWave Test", OISSineWaveAKM);
+            CollectionHelper.FindCollection(ItemList, "Ringing Test", OISRingingAKM);
         }
 
         #region AddSeq
@@ -2546,6 +2546,94 @@ namespace FZ4P
             ShowDataResults(ch, (int)SpecItem.FRAX_Ringing, (int)SpecItem.FRAX_Ringing, InspType.Normal, new double[] { });
             ShowDataResults(ch, (int)SpecItem.FRAY_Ringing, (int)SpecItem.FRAY_Ringing, InspType.Normal, new double[] { });
         }
+        private void OISSineWaveAKM(int ch, string testItem, int inspCnt)
+        {
+            byte[] u08_dat1 = new byte[1] { 0x00 };
+            byte[] u08_dat2 = new byte[1] { 0x00 };
+            var _Measurement = new Echo_AMA_Measurement(DWDrvIC.Controls, DWDrvIC, AddLog);
+
+            if (!DWDrvIC.Echo_Board_WhoAmI(ch))
+            {
+                AddLog(ch, "Echo_FRA_Measurement] FRA Board Info Error!!!");
+            }
+
+            ScanByPassModeOnOff(testItem, false, true);
+
+            AMA_TestSetting_Params param = new AMA_TestSetting_Params()
+            {
+                Target_slave_id_X = (Condition.Slave_ID_X == 0) ? -1 : Condition.Slave_ID_X,
+                Target_slave_id_Y = (Condition.Slave_ID_Y == 0) ? -1 : Condition.Slave_ID_Y,
+                Target_slave_id_Z = (Condition.Slave_ID_Z == 0) ? -1 : Condition.Slave_ID_Z,
+                Clock_devision = (Condition.Clock_Devision == 0) ? -1 : Condition.Clock_Devision,
+                EOIS_target_device_number = (Condition.eOIS_Device_Number == 0) ? -1 : Condition.eOIS_Device_Number,
+                Af_target_device_number = (Condition.AF_Target_Device_Number == 0) ? -1 : Condition.AF_Target_Device_Number,
+                Set_read_address = (Condition.Set_Read_Address == 0) ? -1 : Condition.Set_Read_Address,
+                Read_address_count = (Condition.Read_Address_Count == 0) ? -1 : Condition.Read_Address_Count,
+                Frequency = (Condition.Frequency == 0) ? -1 : Condition.Frequency,
+                Amplitude = (Condition.Amplitude == 0) ? -1 : Condition.Amplitude,
+                Threshold = (Condition.Threshold == 0) ? -1 : Condition.Threshold,
+                Measurement_cycle_count = (Condition.MeasurementCycleCount == 0) ? -1 : Condition.MeasurementCycleCount,
+                Dummy_cycle_count = (Condition.DummyCycleCount == 0) ? -1 : Condition.DummyCycleCount
+            };
+
+            var result = _Measurement.SineWaveMeasurement(ch, param);
+
+            AddLog(ch, $"Sine Wave Measurement Complete :" +
+                $" DeltaX[{result.DeltaMaxX.ToString()}]," +
+                $" DeltaY[{result.DeltaMaxY.ToString()}]," +
+                $" NG Count X : {result.NgCountX.ToString()}," +
+                $" NG Count Y : {result.NgCountY.ToString()}");
+
+            ScanByPassModeOnOff(testItem, false, true);
+
+            PassFails[0].Results[(int)SpecItem.FRAX_SineWave].Val = result.DeltaMaxX;
+            PassFails[0].Results[(int)SpecItem.FRAY_SineWave].Val = result.DeltaMaxY;
+            ShowDataResults(ch, (int)SpecItem.FRAX_SineWave, (int)SpecItem.FRAX_SineWave, InspType.Normal, new double[] { });
+            ShowDataResults(ch, (int)SpecItem.FRAY_SineWave, (int)SpecItem.FRAY_SineWave, InspType.Normal, new double[] { });
+        }
+        private void OISRingingAKM(int ch, string testItem, int inspCnt)
+        {
+            byte[] u08_dat1 = new byte[1] { 0x00 };
+            byte[] u08_dat2 = new byte[1] { 0x00 };
+            var _Measurement = new Echo_AMA_Measurement(DWDrvIC.Controls, DWDrvIC, AddLog);
+
+            if (!DWDrvIC.Echo_Board_WhoAmI(ch))
+            {
+                AddLog(ch, "Echo_FRA_Measurement] FRA Board Info Error!!!");
+            }
+
+            ScanByPassModeOnOff(testItem, false, true);
+            AMA_RingingSetting_Params param = new AMA_RingingSetting_Params()
+            {
+                Target_slave_id_X = (Condition.Slave_ID_X == 0) ? -1 : Condition.Slave_ID_X,
+                Target_slave_id_Y = (Condition.Slave_ID_Y == 0) ? -1 : Condition.Slave_ID_Y,
+                Target_slave_id_Z = (Condition.Slave_ID_Z == 0) ? -1 : Condition.Slave_ID_Z,
+                Clock_devision = (Condition.Clock_Devision == 0) ? -1 : Condition.Clock_Devision,
+                EOIS_target_device_number = (Condition.eOIS_Device_Number == 0) ? -1 : Condition.eOIS_Device_Number,
+                Af_target_device_number = (Condition.AF_Target_Device_Number == 0) ? -1 : Condition.AF_Target_Device_Number,
+                End_positionX = (Condition.Ringing_End_Position == 0) ? -1 : Condition.Ringing_End_Position,
+                Start_positionX = (Condition.Ringing_Start_Position == 0) ? -1 : Condition.Ringing_Start_Position,
+                End_positionY = (Condition.Ringing_End_PositionY == 0) ? -1 : Condition.Ringing_End_PositionY,
+                Start_positionY = (Condition.Ringing_Start_PositionY == 0) ? -1 : Condition.Ringing_Start_PositionY,
+                Start_time = (Condition.Ringing_Start_Time == 0) ? -1 : Condition.Ringing_Start_Time,
+                End_time = (Condition.Ringing_End_Time == 0) ? -1 : Condition.Ringing_End_Time,
+                Threshold = (Condition.Ringing_Threshold == 0) ? -1 : Condition.Ringing_Threshold,
+            };
+
+            var result = _Measurement.RingingMeasurement(ch, param);
+
+            AddLog(ch, $"Sine Wave Measurement Complete :" +
+                $" DeltaX[{result.OkCountX.ToString()}]," +
+                $" DeltaY[{result.OkCountY.ToString()}]," +
+                $" SettlingTimeX[{result.SettlingTimeX.ToString()}]," +
+                $" SettlingTimeY[{result.SettlingTimeY.ToString()}],");
+
+            ScanByPassModeOnOff(testItem, false, true);
+            PassFails[0].Results[(int)SpecItem.FRAX_Ringing].Val = result.SettlingTimeX;
+            PassFails[0].Results[(int)SpecItem.FRAY_Ringing].Val = result.SettlingTimeY;
+            ShowDataResults(ch, (int)SpecItem.FRAX_Ringing, (int)SpecItem.FRAX_Ringing, InspType.Normal, new double[] { });
+            ShowDataResults(ch, (int)SpecItem.FRAY_Ringing, (int)SpecItem.FRAY_Ringing, InspType.Normal, new double[] { });
+        }
         private void AFOISAgingTest(int ch, string testItem, int inspCnt)
         {
             var param = new AgingParams()
@@ -3071,22 +3159,23 @@ namespace FZ4P
             DrvIC.OISOn(ch, "Y", true);
             AddLog(ch, "<<<  OIS Hall Calibration End  >>>");
         }
-        //private void Act_OISLinComp(int ch, string testItem, int InspCnt)
-        //{
-        //    bool resX = false;
-        //    bool resY = false;
-        //    if (m_ChannelOn[ch]) resX = OISLinComp(ch, 0);
-        //    if (m_ChannelOn[ch]) resY = OISLinComp(ch, 1);
-        //    if (!resX || !resY)
-        //    {
-        //        PassFails[0].Results[(int)SpecItem.XYLinearComp].Val = 10;
-        //        ShowDataResults(ch, (int)SpecItem.XYLinearComp, (int)SpecItem.XYLinearComp, InspType.Normal, new double[] { });
-        //    }
-        //    else
-        //    {
-        //        PassFails[0].Results[(int)SpecItem.XYLinearComp].Val = 0;
-        //        ShowDataResults(ch, (int)SpecItem.XYLinearComp, (int)SpecItem.XYLinearComp, InspType.Normal, new double[] { });
-        //    }
+        private void Act_OISLinComp(int ch, string testItem, int InspCnt)
+        {
+            bool resX = false;
+            bool resY = false;
+            if (m_ChannelOn[ch]) resX = OISLinComp(ch, 0);
+            if (m_ChannelOn[ch]) resY = OISLinComp(ch, 1);
+            if (!resX || !resY)
+            {
+                PassFails[ch].Results[(int)SpecItem.OISLCCComp].Val = 10;
+                ShowDataResults(ch, (int)SpecItem.OISLCCComp, (int)SpecItem.OISLCCComp, InspType.OKNG, new double[] { });
+            }
+            else
+            {
+                PassFails[ch].Results[(int)SpecItem.OISLCCComp].Val = 0;
+                ShowDataResults(ch, (int)SpecItem.OISLCCComp, (int)SpecItem.OISLCCComp, InspType.OKNG, new double[] { });
+            }
+        }
 
         //}
         //private void OISPhasemargin(int ch, string testItem, int InspCnt)
@@ -3101,200 +3190,204 @@ namespace FZ4P
         //    PassFails[ch].Results[(int)SpecItem.FRAY1_PhaseMargin].Val = pm;
         //    ShowDataResults(ch, (int)SpecItem.FRAY1_PhaseMargin, (int)SpecItem.FRAY1_PhaseMargin, InspType.Normal, new double[] { });
         //}
-
-        //private bool OISLinComp(int ch, int axis)
-        //{
-        //    AddLog(ch, "<<<  OIS Linearity comp. Start  >>>");
-
-
-        //    int addr = axis == 0 ? DrvIC.XSlaveAddr : DrvIC.Y1SlaveAddr;
-        //    string AxisName = axis == 0 ? "X" : "Y";
-        //    float[] dbTargetPosi = new float[Condition.OISLincompStep + 1];
-        //    float[] dbLensPosi = new float[Condition.OISLincompStep + 1];
-        //    int[] dbHalldata = new int[Condition.OISLincompStep + 1];
-        //    float RefData = 0;
-        //    byte[] ucResultCoef = new byte[13];
-        //    int temp_table = Condition.OISLincompCodeMargin, step = 128;
-        //    step = (4096 - 2 * Condition.OISLincompCodeMargin) / Condition.OISLincompStep;
-
-        //    LEDs_All_On(0, true);
-
-        //    OIS_LinearityComp_Reset(ch, axis);
-        //    DrvIC.AK7314_Mode(ch, 1);
-        //    DrvIC.Move(ch, "AF", BestAFPos); Thread.Sleep(50);
-        //    AddLog(ch, $"Best AF for linear_comp : {BestAFPos}");
-
-        //    DrvIC.OISOn(ch, "X", true);
-        //    DrvIC.OISOn(ch, "Y", true);
-        //    DrvIC.Move(ch, "X", OISCenter);
-        //    DrvIC.Move(ch, "Y", OISCenter);
-        //    Wait(50);
-
-        //    FindResult tmpres = new FindResult();
-
-        //    AddLog(ch, $"Target\tDisplacement\tReadHall");
-        //    AddLog(ch, "---------------------------------");
-
-        //    for (int i = 0; i < Condition.OISLincompStep + 1; i++)
-        //    {
-        //        if (temp_table > 4095) temp_table = 4095;
-        //        dbTargetPosi[i] = temp_table;
-
-        //        if (axis == 0) { DrvIC.Move(ch, "X", (int)dbTargetPosi[i]); DrvIC.Move(ch, "Y", 2048); }
-        //        else if (axis == 1) { DrvIC.Move(ch, "X", 2048); DrvIC.Move(ch, "Y", (int)dbTargetPosi[i]); }
-        //        if (i == 0) Wait(100);
-        //        else Wait(30);
-        //        Wait(20);
-        //        dbHalldata[i] = DrvIC.ReadHall(ch, AxisName);
-        //        tmpres = Measure();
-        //        if (axis == 0)
-        //        {
-        //            if (i != 0) dbLensPosi[i] = (float)(tmpres.cx[0] - RefData);
-        //            else { dbLensPosi[i] = 0; RefData = (float)tmpres.cx[0]; }
-        //        }
-        //        else
-        //        {
-        //            if (i != 0) dbLensPosi[i] = (float)(tmpres.cy[0] - RefData);
-        //            else { dbLensPosi[i] = 0; RefData = (float)tmpres.cy[0]; }
-        //        }
-        //        temp_table += step;
-        //        AddLog(ch, $"{dbTargetPosi[i]}\t{dbLensPosi[i].ToString("F2")}\t{dbHalldata[i]}");
-        //        if (i > 1 && dbHalldata[i] <= dbHalldata[i - 1])
-        //        {
-        //            AddLog(ch, "OIS Linearity comp. error.");
-
-        //            return false;
-
-        //        }
-        //    }
-        //    AddLog(ch, "---------------------------------");
+        public int BestAFPos = 731;
+        public int OISCenter = 4096;
+        private bool OISLinComp(int ch, int axis)
+        {
+            AddLog(ch, "<<<  OIS Linearity comp. Start  >>>");
 
 
-        //    byte pvt = 0, nvt = 0;
-        //    byte[] rbuf = new byte[1];
-        //    int ignInf = 0;
-        //    int ignMac = 0;
-        //    int numLinCompData;
-        //    int[] linCoef = new int[OISLinCompCoef.NUM_COEF];
-        //    float resError = 0;
+            int addr = axis == 0 ? DrvIC.XSlaveAddr : DrvIC.Y1SlaveAddr;
+            string AxisName = axis == 0 ? "X" : "Y";
+            float[] dbTargetPosi = new float[Condition.OISLincompStep + 1];
+            float[] dbLensPosi = new float[Condition.OISLincompStep + 1];
+            int[] dbHalldata = new int[Condition.OISLincompStep + 1];
+            float RefData = 0;
+            byte[] ucResultCoef = new byte[13];
+            int temp_table = Condition.OISLincompCodeMargin, step = 128;
+            step = (4096 - 2 * Condition.OISLincompCodeMargin) / Condition.OISLincompStep;
 
-        //    if (axis == 0)
-        //    {
-        //        pvt = (byte)Condition.OISLincompXEPAPos;
-        //        nvt = (byte)Condition.OISLincompXEPANeg;
-        //    }
-        //    else
-        //    {
-        //        pvt = (byte)Condition.OISLincompYEPAPos;
-        //        nvt = (byte)Condition.OISLincompYEPANeg;
-        //    }
+            LEDs_All_On(0, true);
+
+            OIS_LinearityComp_Reset(ch, axis);
+            DrvIC.AK7314_Mode(ch, 1);
+            DrvIC.Move(ch, "AF", BestAFPos); Thread.Sleep(50);
+            AddLog(ch, $"Best AF for linear_comp : {BestAFPos}");
+
+            DrvIC.OISOn(ch, "X", true);
+            DrvIC.OISOn(ch, "Y", true);
+            DrvIC.Move(ch, "X", OISCenter);
+            DrvIC.Move(ch, "Y", OISCenter);
+            Wait(50);
+
+            FindResult tmpres = new FindResult();
+
+            AddLog(ch, $"Target\tDisplacement\tReadHall");
+            AddLog(ch, "---------------------------------");
+
+            for (int i = 0; i < Condition.OISLincompStep + 1; i++)
+            {
+                if (temp_table > 4095) temp_table = 4095;
+                dbTargetPosi[i] = temp_table;
+
+                if (axis == 0) { DrvIC.Move(ch, "X", (int)dbTargetPosi[i]); DrvIC.Move(ch, "Y", 2048); }
+                else if (axis == 1) { DrvIC.Move(ch, "X", 2048); DrvIC.Move(ch, "Y", (int)dbTargetPosi[i]); }
+                if (i == 0) Wait(100);
+                else Wait(30);
+                Wait(20);
+                dbHalldata[i] = DrvIC.ReadHall(ch, AxisName);
+                tmpres = Measure();
+                if (axis == 0)
+                {
+                    if (i != 0) dbLensPosi[i] = (float)(tmpres.cx[0] - RefData);
+                    else { dbLensPosi[i] = 0; RefData = (float)tmpres.cx[0]; }
+                }
+                else
+                {
+                    if (i != 0) dbLensPosi[i] = (float)(tmpres.cy[0] - RefData);
+                    else { dbLensPosi[i] = 0; RefData = (float)tmpres.cy[0]; }
+                }
+                temp_table += step;
+                AddLog(ch, $"{dbTargetPosi[i]}\t{dbLensPosi[i].ToString("F2")}\t{dbHalldata[i]}");
+                if (i > 1 && dbHalldata[i] <= dbHalldata[i - 1])
+                {
+                    AddLog(ch, "OIS Linearity comp. error.");
+
+                    return false;
+
+                }
+            }
+            AddLog(ch, "---------------------------------");
 
 
-        //    Dln.ReadArray(ch, addr, 0x0E, 1, rbuf);
-        //    pvt = rbuf[0];
-        //    Dln.ReadArray(ch, addr, 0x0F, 1, rbuf);
-        //    nvt = rbuf[0];
+            byte pvt = 0, nvt = 0;
+            byte[] rbuf = new byte[1];
+            int ignInf = 0;
+            int ignMac = 0;
+            int numLinCompData;
+            int[] linCoef = new int[OISLinCompCoef.NUM_COEF];
+            float resError = 0;
 
-        //    AddLog(ch, $"POSVT = {pvt}, NEGVT = {nvt}");
-
-        //    OISLinCompCoef coef = new OISLinCompCoef();
-
-        //    int res = coef.LinCompMain(dbTargetPosi, dbLensPosi, dbTargetPosi.Length, pvt, nvt, ignInf, ignMac, ref linCoef, ref resError);
-        //    if (res != 0)
-        //    {
-        //        AddLog(ch, $"Linearity Comp Fail");
-
-
-        //        return false;
-        //    }
-        //    Dln.WriteArray(ch, addr, 0xAE, 1, new byte[] { 0x3B });
-        //    Dln.WriteArray(ch, addr, 0x2A, 1, new byte[] { (byte)linCoef[0] });
-        //    Dln.WriteArray(ch, addr, 0x2B, 1, new byte[] { (byte)linCoef[1] });
-        //    Dln.WriteArray(ch, addr, 0x2C, 1, new byte[] { (byte)linCoef[2] });
-        //    Dln.WriteArray(ch, addr, 0x2D, 1, new byte[] { (byte)linCoef[3] });
-        //    Dln.WriteArray(ch, addr, 0x2E, 1, new byte[] { (byte)linCoef[4] });
-        //    Dln.WriteArray(ch, addr, 0x2F, 1, new byte[] { (byte)linCoef[5] });
-        //    Dln.WriteArray(ch, addr, 0x30, 1, new byte[] { (byte)linCoef[6] });
-        //    Dln.WriteArray(ch, addr, 0x31, 1, new byte[] { (byte)linCoef[7] });
-        //    Dln.WriteArray(ch, addr, 0x32, 1, new byte[] { (byte)linCoef[8] });
-        //    Dln.WriteArray(ch, addr, 0x33, 1, new byte[] { (byte)linCoef[9] });
-        //    Dln.WriteArray(ch, addr, 0x34, 1, new byte[] { (byte)linCoef[10] });
-        //    Dln.WriteArray(ch, addr, 0x35, 1, new byte[] { (byte)linCoef[11] });
-        //    Dln.WriteArray(ch, addr, 0x36, 1, new byte[] { (byte)linCoef[12] });
-
-        //    bool result = DrvIC.AK7326_memory_update(ch, (byte)axis, 0);
-        //    if (!result)
-        //    {
-        //        AddLog(ch, $"Linearity Comp Fail");
+            //if (axis == 0)
+            //{
+            //    pvt = (byte)Condition.OISLincompXEPAPos;
+            //    nvt = (byte)Condition.OISLincompXEPANeg;
+            //}
+            //else
+            //{
+            //    pvt = (byte)Condition.OISLincompYEPAPos;
+            //    nvt = (byte)Condition.OISLincompYEPANeg;
+            //}
 
 
-        //        return false;
-        //    }
-        //    Dln.WriteArray(ch, addr, 0x03, 1, new byte[] { 0x01 });
-        //    Wait(200);                      
-        //    Dln.WriteArray(ch, addr, 0x03, 1, new byte[] { 0x02 });
-        //    Wait(250);                      
-        //    Dln.WriteArray(ch, addr, 0x03, 1, new byte[] { 0x04 });
-        //    Wait(200);                     
-        //    Dln.WriteArray(ch, addr, 0x03, 1, new byte[] { 0x08 });
-        //    Wait(200);
-        //    string s = $"0x2A : 0x{linCoef[0].ToString("X")}, 0x2B : 0x{linCoef[1].ToString("X")}, 0x2C : 0x{linCoef[2].ToString("X")}, 0x2D : 0x{linCoef[3].ToString("X")}, 0x2E : 0x{linCoef[4].ToString("X")}\r\n" +
-        //     $"0x2F : 0x{linCoef[5].ToString("X")}, 0x30 : 0x{linCoef[6].ToString("X")}, 0x31 : 0x{linCoef[7].ToString("X")}, 0x32 : 0x{linCoef[8].ToString("X")}, 0x33 : 0x{linCoef[9].ToString("X")}\r\n" +
-        //     $"0x34 : 0x{linCoef[10].ToString("X")}, 0x35 : 0x{linCoef[11].ToString("X")}, 0x36 : 0x{linCoef[12].ToString("X")}";
+            Dln.ReadArray(ch, addr, 0x0E, 1, rbuf);
+            pvt = rbuf[0];
+            Dln.ReadArray(ch, addr, 0x0F, 1, rbuf);
+            nvt = rbuf[0];
 
-        //    AddLog(ch, s);
+            int pvt10 = pvt << 2;
+            int nvt10 = nvt << 2;
 
-        //    Dln.WriteArray(ch, addr, 0xAE, 1, new byte[] { 0x00 });
-        //    LEDs_All_On(0, false);
-        //    AddLog(ch, "<<<  OIS Linearity comp. End  >>>");
-        //    return true;
-        //}
-        //private void OIS_LinearityComp_Reset(int ch, int Axis)
-        //{
-        //    if (Axis == 0)
-        //    {
-        //        AddLog(ch, "X Linearity Comp Reset");
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0xAE, 1, new byte[] { 0x3B });
-                                                           
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2A, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2B, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2C, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2D, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2E, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2F, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x30, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x31, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x32, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x33, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x34, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x35, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x36, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x03, 1, new byte[] { 0x08 });
-        //        Wait(100);                                 
-        //        Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0xAE, 1, new byte[] { 0x00 });
-        //    }
-        //    else
-        //    {
-        //        AddLog(ch, "Y Linearity Comp Reset");
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0xAE, 1, new byte[] { 0x3B });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2A, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2B, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2C, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2D, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2E, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2F, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x30, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x31, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x32, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x33, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x34, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x35, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x36, 1, new byte[] { 0x00 });
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x03, 1, new byte[] { 0x08 });
-        //        Wait(100);                                  
-        //        Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0xAE, 1, new byte[] { 0x00 });
-        //    }
-        //}
+            AddLog(ch, $"POSVT = {pvt}, NEGVT = {nvt}");
+
+            OISLinCompCoef coef = new OISLinCompCoef();
+
+            int res = coef.LinCompMain(dbTargetPosi, dbLensPosi, dbTargetPosi.Length, pvt, nvt, ignInf, ignMac, ref linCoef, ref resError);
+            if (res != 0)
+            {
+                AddLog(ch, $"Linearity Comp Fail");
+
+
+                return false;
+            }
+            Dln.WriteArray(ch, addr, 0xAE, 1, new byte[] { 0x3B });
+            Dln.WriteArray(ch, addr, 0x2A, 1, new byte[] { (byte)linCoef[0] });
+            Dln.WriteArray(ch, addr, 0x2B, 1, new byte[] { (byte)linCoef[1] });
+            Dln.WriteArray(ch, addr, 0x2C, 1, new byte[] { (byte)linCoef[2] });
+            Dln.WriteArray(ch, addr, 0x2D, 1, new byte[] { (byte)linCoef[3] });
+            Dln.WriteArray(ch, addr, 0x2E, 1, new byte[] { (byte)linCoef[4] });
+            Dln.WriteArray(ch, addr, 0x2F, 1, new byte[] { (byte)linCoef[5] });
+            Dln.WriteArray(ch, addr, 0x30, 1, new byte[] { (byte)linCoef[6] });
+            Dln.WriteArray(ch, addr, 0x31, 1, new byte[] { (byte)linCoef[7] });
+            Dln.WriteArray(ch, addr, 0x32, 1, new byte[] { (byte)linCoef[8] });
+            Dln.WriteArray(ch, addr, 0x33, 1, new byte[] { (byte)linCoef[9] });
+            Dln.WriteArray(ch, addr, 0x34, 1, new byte[] { (byte)linCoef[10] });
+            Dln.WriteArray(ch, addr, 0x35, 1, new byte[] { (byte)linCoef[11] });
+            Dln.WriteArray(ch, addr, 0x36, 1, new byte[] { (byte)linCoef[12] });
+
+            bool result = DrvIC.AK7326_memory_update(ch, (byte)axis, 0);
+            if (!result)
+            {
+                AddLog(ch, $"Linearity Comp Fail");
+
+
+                return false;
+            }
+            Dln.WriteArray(ch, addr, 0x03, 1, new byte[] { 0x01 });
+            Wait(200);
+            Dln.WriteArray(ch, addr, 0x03, 1, new byte[] { 0x02 });
+            Wait(250);
+            Dln.WriteArray(ch, addr, 0x03, 1, new byte[] { 0x04 });
+            Wait(200);
+            Dln.WriteArray(ch, addr, 0x03, 1, new byte[] { 0x08 });
+            Wait(200);
+            string s = $"0x2A : 0x{linCoef[0].ToString("X")}, 0x2B : 0x{linCoef[1].ToString("X")}, 0x2C : 0x{linCoef[2].ToString("X")}, 0x2D : 0x{linCoef[3].ToString("X")}, 0x2E : 0x{linCoef[4].ToString("X")}\r\n" +
+                $"0x2F : 0x{linCoef[5].ToString("X")}, 0x30 : 0x{linCoef[6].ToString("X")}, 0x31 : 0x{linCoef[7].ToString("X")}, 0x32 : 0x{linCoef[8].ToString("X")}, 0x33 : 0x{linCoef[9].ToString("X")}\r\n" +
+                $"0x34 : 0x{linCoef[10].ToString("X")}, 0x35 : 0x{linCoef[11].ToString("X")}, 0x36 : 0x{linCoef[12].ToString("X")}";
+
+            AddLog(ch, s);
+
+            Dln.WriteArray(ch, addr, 0xAE, 1, new byte[] { 0x00 });
+            LEDs_All_On(0, false);
+            AddLog(ch, "<<<  OIS Linearity comp. End  >>>");
+            return true;
+        }
+        private void OIS_LinearityComp_Reset(int ch, int Axis)
+        {
+            if (Axis == 0)
+            {
+                AddLog(ch, "X Linearity Comp Reset");
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0xAE, 1, new byte[] { 0x3B });
+
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2A, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2B, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2C, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2D, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2E, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x2F, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x30, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x31, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x32, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x33, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x34, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x35, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x36, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0x03, 1, new byte[] { 0x08 });
+                Wait(100);
+                Dln.WriteArray(ch, DrvIC.XSlaveAddr, 0xAE, 1, new byte[] { 0x00 });
+            }
+            else
+            {
+                AddLog(ch, "Y Linearity Comp Reset");
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0xAE, 1, new byte[] { 0x3B });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2A, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2B, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2C, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2D, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2E, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x2F, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x30, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x31, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x32, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x33, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x34, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x35, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x36, 1, new byte[] { 0x00 });
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0x03, 1, new byte[] { 0x08 });
+                Wait(100);
+                Dln.WriteArray(ch, DrvIC.Y1SlaveAddr, 0xAE, 1, new byte[] { 0x00 });
+            }
+        }
 
         //private MarginTestResult OISPMAKM(int ch, int axis)
         //{

@@ -527,12 +527,10 @@ namespace FZ4P.DriverIc.OISIC
             else if (name.Contains("Y2")) addr = Y2SlaveAddr;
             else if (name.Contains("Y1") || name.Contains("Y")) addr = Y1SlaveAddr;
 
-
             byte[] data = new byte[2];
 
             if (addr != 0x00) Dln.ReadArray(ch, addr, 0x84, 1, data);
             if (name == "Y2" && Y2SlaveAddr != 0x00) Dln.ReadArray(ch, addr, 0x84, 1, data);
-
 
             return ((data[0] << 8) + data[1]) >> 4;
         }
