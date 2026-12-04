@@ -6,7 +6,7 @@ using System.Threading;
 
 namespace FZ4P
 {
-    public enum AKM_MODE_AKM
+    public enum AMA_MODE_AKM
     {
         SINEWAVE = 1,
         RINGING = 2,
@@ -58,12 +58,12 @@ namespace FZ4P
 
             for (int currentCount = 0; currentCount < TEST_LIMIT_CNT; currentCount++)
             {
-                ParamSetExecutor.SetAMA_MODE(ch, AKM_MODE_AKM.SINEWAVE, true);
+                ParamSetExecutor.SetAMA_MODE(ch, AMA_MODE_AKM.SINEWAVE, true);
 
                 AutoModeStart(cycleMs);
                 AutoModeStop(1);
 
-                ParamSetExecutor.SetAMA_MODE(ch, AKM_MODE_AKM.SINEWAVE, false);
+                ParamSetExecutor.SetAMA_MODE(ch, AMA_MODE_AKM.SINEWAVE, false);
 
                 var NgCountX = ReadWord((int)RegisterMapAMA_AKM.AMA_SINERROR_MAX_X);
                 var NgCountY = ReadWord((int)RegisterMapAMA_AKM.AMA_SINERROR_MAX_Y);
