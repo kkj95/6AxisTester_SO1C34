@@ -1,40 +1,18 @@
-﻿using Basler.Pylon;
-using FZ4P.DriverIc.OISIC;
+﻿using FZ4P.DriverIc.OISIC;
 using FZ4P.Extensions;
-using FZ4P.Properties;
-using OpenCvSharp;
-using OpenCvSharp.Dnn;
-using OpenCvSharp.Flann;
-using OpenCvSharp.XImgProc;
 using S2System.Vision;
 using System;
-using System.CodeDom;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Data.SqlClient;
 using System.Diagnostics;
-using System.Diagnostics.Eventing.Reader;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Net.NetworkInformation;
 using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Runtime.Remoting.Messaging;
-using System.Runtime.Remoting.Metadata.W3cXsd2001;
-using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
-using System.Xml.Linq;
-
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
 namespace FZ4P
 {
@@ -113,8 +91,8 @@ namespace FZ4P
         public int[] AFOISVerifyXPOSOIS = new int[2];
         public int[] AFOISVerifyYPOSOIS = new int[2];
 
-        public int OISXCenter = 8192;
-        public int OISYCenter = 8192;
+        public int OISXCenter = 4095;
+        public int OISYCenter = 4095;
         public int AFCenter = 2048;
         double SlopeX = 0;
         double SlopeY = 0;
@@ -194,11 +172,20 @@ namespace FZ4P
         {
             LoadPID(0);
             LoadPID(1);
-            
-            if(Rcp.Option.OISTYPE_AKM)
+
+            if (Rcp.Option.OISTYPE_AKM)
+            {
+                OISXCenter = DrvIC.OIS_MID_CODE;
+                OISYCenter = DrvIC.OIS_MID_CODE;
                 ChangedActionItemFunction(ChangedActionType.H503ToAKM);
+                
+            }
             else
+            {
+                OISXCenter = DWDrvIC.OIS_MID_CODE;
+                OISYCenter = DWDrvIC.OIS_MID_CODE;
                 ChangedActionItemFunction(ChangedActionType.H503ToDW);
+            }
         }
 
         public void LoadPID(int iStep)
@@ -3221,8 +3208,6 @@ namespace FZ4P
                 }
                 AddLog(0, $"END");
             }
-
-
 
             MakeWaveform(testItem);
             LEDs_All_On(port, true);

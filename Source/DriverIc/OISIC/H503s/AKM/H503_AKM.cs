@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms.DataVisualization.Charting;
 
 namespace FZ4P.DriverIc.OISIC.H503s.AKM
 {
@@ -33,6 +34,8 @@ namespace FZ4P.DriverIc.OISIC.H503s.AKM
         }
         public override void SetSWReset(bool OnOff)
         {
+            int slaveId = 0x4F;
+            _controls.WriteByte(slaveId, 0x1E, 1, 0x01);
         }
         public override byte DriveICConnctChecked()
         {

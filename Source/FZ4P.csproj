@@ -192,13 +192,17 @@
     <Compile Include="Process\BootLoadinit.cs" />
     <Compile Include="Process\CalculatorDW9836.cs" />
     <Compile Include="Process\EchoBoard\AMA\00.Types\structTypeDef.cs" />
+    <Compile Include="Process\EchoBoard\AMA\01.Commons\Echo_AMA_Measurement_AKM.cs" />
     <Compile Include="Process\EchoBoard\AMA\01.Commons\Echo_AMA_ParamSet.cs" />
     <Compile Include="Process\EchoBoard\AMA\01.Commons\Echo_AMA_Measurement.cs" />
+    <Compile Include="Process\EchoBoard\AMA\01.Commons\Echo_AMA_ParamSet_AKM.cs" />
     <Compile Include="Process\EchoBoard\Base\Echo_ParamBase.cs" />
     <Compile Include="Process\EchoBoard\Base\Ehco_BoardBase.cs" />
     <Compile Include="Process\EchoBoard\FRA\00.Types\StructTypeDef.cs" />
     <Compile Include="Process\EchoBoard\FRA\01.Commons\Echo_FRA_Measurement.cs" />
+    <Compile Include="Process\EchoBoard\FRA\01.Commons\Echo_FRA_Measurement_AKM.cs" />
     <Compile Include="Process\EchoBoard\FRA\01.Commons\Echo_FRA_Serch.cs" />
+    <Compile Include="Process\LinCompGuide\LinCompCoefAKM.cs" />
     <Compile Include="Process\NVM\00.Types\TypeDef.cs" />
     <Compile Include="Process\NVM\01.Commons\ReadWirteNVM.cs" />
     <Compile Include="Process\OISLinCompCoef.cs" />
@@ -379,7 +383,6 @@
   <ItemGroup>
     <Folder Include="Process\EchoBoard\FRA\GainMergin\" />
     <Folder Include="Process\EchoBoard\FRA\PhaseMergin\" />
-    <Folder Include="Process\OISRegisterLog\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\Serilog.4.4.0\build\Serilog.targets" Condition="Exists('..\packages\Serilog.4.4.0\build\Serilog.targets')" />

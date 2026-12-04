@@ -23,22 +23,19 @@ namespace FZ4P.DriverIc.OISIC
         AxisZ = 2,
     }
 
-    public enum s
-    {
-        Freq5KHz = 0,
-        Freq10KHz = 1,
-        Freq15KHz = 2,
-    }
-
     public enum RegisterMap7326
     {
-        Target = 0x00,                 //무브
-        Target1 = 0x01,                 //무브1
-        Mode = 0x02,                    //Operation 모드
-        STORE_PROD_ID = 0x03,           //저장 관련
+        Target = 0x00,                      //무브
+        Target1 = 0x01,                     //무브1
+        Mode = 0x02,                        //Operation 모드
+        STORE_PROD_ID = 0x03,               //저장 관련
+        HallCal_PCal_Low = 0x04,            //HallCal Pcal 값인것 같다..?? double byte 단위
+        HallCal_NCal_Low = 0x06,            //HallCal Ncal 값인것 같다..?? double byte 단위
 
-        POSITION_READ_LOW = 0x84,       //ReadHall??
-        POSITION_READ_HIGH = 0x85,       //ReadHall??
+        POSITION_READ_LOW = 0x84,           //ReadHall??
+        POSITION_READ_HIGH = 0x85,          //ReadHall??
+
+        START_LINEARCOMP_REIGSTER = 0x2C,   // Linear Compensation 시작 레지스터
 
         PT_REGISTER = 0xAE,             // 동운의 PT와 같은 세팅 모드로 들어가는 모드
         PID_Param_Load = 0xD3,          // PID Parameter Load
@@ -201,5 +198,33 @@ namespace FZ4P.DriverIc.OISIC
 
         AMA_RINGING_ENDPOS_Y = 0xEA,
         AMA_RINGING_STARTPOS_Y = 0xEB,
+    }
+
+    public enum RegisterMapAMA_AKM
+    {
+        AMA_COS_AMP = 0x3E,
+
+        AMA_Threshold = 0x60,
+        AMA_CNT_ERR = 0x61,
+        AMA_Freq = 0x62,
+        AMA_Sin_AMP = 0x63,
+        AMA_CYCL = 0x64,
+
+        AMA_RINGING_THD= 0x65,
+        AMA_RINGING_STVT = 0x66,
+        AMA_RINGING_METM = 0x68,
+        AMA_RINGING_WSEC = 0x69,
+
+
+        AMA_ERROR_CHECK = 0x6E,
+
+        AMA_RD_RNG_OK_X = 0x9C,
+        AMA_RD_RNG_OK_Y = 0x9D,
+
+        AMA_MODE = 0xAD,
+        AMA_BUFFER_CONTROL = 0xAD,
+
+        AMA_SINERROR_MAX_X = 0xE4,
+        AMA_SINERROR_MAX_Y = 0xE6,
     }
 }

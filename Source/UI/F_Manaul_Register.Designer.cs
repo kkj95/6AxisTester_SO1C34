@@ -199,7 +199,8 @@
             this.cbb_SlaveIDState.Items.AddRange(new object[] {
             "Axis(X)",
             "Axis(Y)",
-            "H503_MCU"});
+            "H503_MCU",
+            "FRA"});
             this.cbb_SlaveIDState.Name = "cbb_SlaveIDState";
             this.cbb_SlaveIDState.Size = new System.Drawing.Size(80, 25);
             this.cbb_SlaveIDState.Click += new System.EventHandler(this.cbb_SlaveIDState_Click);

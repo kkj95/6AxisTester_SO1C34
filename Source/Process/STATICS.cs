@@ -208,8 +208,8 @@ namespace FZ4P
         public static AK7326_Ext DrvIC = new AK7326_Ext(Process.AddLog, dln_control);
 
         public static DW9836N DW9836 = new DW9836N(dln_control);
-        //public static MCUH503 MCUH503 = new MCUH503(DrvIC, dln_control);
-        public static MCUH503 MCUH503 = new MCUH503(DW9836, dln_control);
+        public static MCUH503 MCUH503 = new H503_AKM(DrvIC, dln_control);
+        //public static MCUH503 MCUH503 = new H503_DW(DW9836, dln_control);
 
         public static F_Manual fManual = null; //new F_Manual(MCUH503.OIS, DrvIC,Process.AddLog, MCUH503);
         public static F_Manaul_Register fManual_Register = null;//new F_Manaul_Register(MCUH503.OIS, DrvIC, dln_control, Process.AddLog, Process.Dln.PowerOnOff , MCUH503);

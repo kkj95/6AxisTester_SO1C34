@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms.DataVisualization.Charting;
+using FZ4P.Commons.Helper;
 
 namespace FZ4P.DriverIc.OISIC
 {
@@ -15,6 +16,8 @@ namespace FZ4P.DriverIc.OISIC
     {
         private Action<int, string> _logAction;
         private readonly IOneTwoBytesDrivingIC _controls;
+
+        public IOneTwoBytesDrivingIC Control { get => _controls; }
         public AK7326_Ext(Action<int, string> logAction , IOneTwoBytesDrivingIC controls)
         {
             _logAction = logAction;
@@ -155,7 +158,12 @@ namespace FZ4P.DriverIc.OISIC
 
         public void LiearCompWrite(int axis, List<int> CompValue)
         {
-            throw new NotImplementedException();
+            var SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+
+            CompValue.ForEach((value, index) =>
+            {
+                _controls.WriteByte(SlaveID, (int)RegisterMap7326.START_LINEARCOMP_REIGSTER+index, 1, (byte)(value));
+            });
         }
         public byte LiearCompEnable(int axis, bool enable)
         {
@@ -194,6 +202,8 @@ namespace FZ4P.DriverIc.OISIC
         {
             if (isOn)
             {
+                _controls.WriteByte(OISX_Addr, (int)RegisterMap7326.PID_Param_Load, 1, 0x01);
+
                 _controls.WriteByte( OISX_Addr, (int)RegisterMap7326.Mode, 1, 0x00 );
                 _controls.WriteByte( OISY_Addr, (int)RegisterMap7326.Mode, 1, 0x00 );
             }
@@ -244,6 +254,23 @@ namespace FZ4P.DriverIc.OISIC
                 return true;
             else
                 return false;
+        }
+
+        public List<int> GetOISHallCal(int axis)
+        {
+            List<int> HallCal = new List<int>();
+
+            int SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+            
+            var pcal = (_controls.ReadByte(SlaveID, (int)RegisterMap7326.HallCal_PCal_Low, 1)<<8)
+                        + (_controls.ReadByte(SlaveID, (int)RegisterMap7326.HallCal_PCal_Low + 1, 1));
+            var ncal = (_controls.ReadByte(SlaveID, (int)RegisterMap7326.HallCal_NCal_Low, 1) << 8)
+                        + (_controls.ReadByte(SlaveID, (int)RegisterMap7326.HallCal_NCal_Low + 1, 1));
+
+            HallCal.Add(pcal);
+            HallCal.Add(ncal);
+            
+            return HallCal;
         }
         public bool SetManualDrvModeXY(int ch, int MidCodeX, int MidCodeY)
         {

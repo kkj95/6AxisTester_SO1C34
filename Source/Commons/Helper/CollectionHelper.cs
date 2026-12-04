@@ -15,5 +15,14 @@ namespace FZ4P.Commons.Helper
             element.Func = delFunc;
         }
 
+        public static void ForEach<TType>( this IEnumerable<TType> source, Action<TType, int> action)
+        {
+            int index = 0;
+
+            foreach (var value in source)
+            {
+                action(value, index++);
+            }
+        }
     }
 }
