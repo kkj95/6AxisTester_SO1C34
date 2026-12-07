@@ -637,12 +637,15 @@ namespace FZ4P
 
             DrvIC.AF_LinearityComp_Reset(ch);
             AddLog(ch, "AF Linearity Comp Reset");
-            for (int i = 0; i < IC_DATA_AF.Length; i++)
+            if(!Option.OISTYPE_AKM)
             {
-                Dln.WriteByte(ch, DrvIC.AF_Addr, IC_DATA_AF_REG[i], 1, IC_DATA_AF[i]);
-                AddLog(ch, $"PID Parameter 0x{IC_DATA_AF_REG[i].ToString("X2")},0x{IC_DATA_AF[i].ToString("X2")} ");
+                for (int i = 0; i < IC_DATA_AF.Length; i++)
+                {
+                    Dln.WriteByte(ch, DrvIC.AF_Addr, IC_DATA_AF_REG[i], 1, IC_DATA_AF[i]);
+                    AddLog(ch, $"PID Parameter 0x{IC_DATA_AF_REG[i].ToString("X2")},0x{IC_DATA_AF[i].ToString("X2")} ");
+                }
+                AddLog(ch, $"PID Parameter setting.");
             }
-            AddLog(ch, $"PID Parameter setting.");
 
             /*임의 추가*/
             DrvIC.WriteArray(ch, DrvIC.AFSlaveAddr, 0xCA, 1, new byte[] { 0x46 });
@@ -1031,11 +1034,14 @@ namespace FZ4P
             STATIC.DW9836.Set_PT((int)AxisTypeDW.AxisX, false);
             STATIC.DW9836.Set_PT((int)AxisTypeDW.AxisY, false);
 
-            for (int i = 0; i < IC_DATA_OIS_X.Length; i++)
+            if(!Option.OISTYPE_AKM)
             {
-                DWDrvIC.Controls.WriteByte(DWDrvIC.OISX_Addr, IC_DATA_OIS_X_REG[i], 1, IC_DATA_OIS_X[i]);
-                AddLog(ch, $"Register : 0x{IC_DATA_OIS_X_REG[i].ToString("X2")} , Data : 0x{IC_DATA_OIS_X[i].ToString("X2")} ");
-                Thread.Sleep(10);
+                for (int i = 0; i < IC_DATA_OIS_X.Length; i++)
+                {
+                    DWDrvIC.Controls.WriteByte(DWDrvIC.OISX_Addr, IC_DATA_OIS_X_REG[i], 1, IC_DATA_OIS_X[i]);
+                    AddLog(ch, $"Register : 0x{IC_DATA_OIS_X_REG[i].ToString("X2")} , Data : 0x{IC_DATA_OIS_X[i].ToString("X2")} ");
+                    Thread.Sleep(10);
+                }
             }
 
             DWDrvIC.Controls.WriteByte(DWDrvIC.OISX_Addr, 0x03, 1, 0x01);
@@ -1050,12 +1056,14 @@ namespace FZ4P
 
             STATIC.DW9836.Set_PT((int)AxisTypeDW.AxisX, false);
             STATIC.DW9836.Set_PT((int)AxisTypeDW.AxisY, false);
-
-            for (int i = 0; i < IC_DATA_OIS_Y.Length; i++)
+            if (!Option.OISTYPE_AKM)
             {
-                DWDrvIC.Controls.WriteByte(DWDrvIC.OISY_Addr, IC_DATA_OIS_Y_REG[i], 1, IC_DATA_OIS_Y[i]);
-                AddLog(ch, $"Register : 0x{IC_DATA_OIS_Y_REG[i].ToString("X2")} , Data : 0x{IC_DATA_OIS_Y[i].ToString("X2")} ");
-                Thread.Sleep(10);
+                for (int i = 0; i < IC_DATA_OIS_Y.Length; i++)
+                {
+                    DWDrvIC.Controls.WriteByte(DWDrvIC.OISY_Addr, IC_DATA_OIS_Y_REG[i], 1, IC_DATA_OIS_Y[i]);
+                    AddLog(ch, $"Register : 0x{IC_DATA_OIS_Y_REG[i].ToString("X2")} , Data : 0x{IC_DATA_OIS_Y[i].ToString("X2")} ");
+                    Thread.Sleep(10);
+                }
             }
 
             DWDrvIC.Controls.WriteByte(DWDrvIC.OISY_Addr, 0x03, 1, 0x01);
@@ -1148,16 +1156,19 @@ namespace FZ4P
             STATIC.DW9836.Set_PT((int)AxisTypeDW.AxisX, false);
 
             Thread.Sleep(100);
-            for (int i = 0; i < H503_DATA_OIS_X.Length; i++)
+            if (!Option.OISTYPE_AKM)
             {
-                DWDrvIC.Controls.WriteByte(DWDrvIC.OISX_Addr, H503_DATA_OIS_X_REG[i], 1, H503_DATA_OIS_X[i]);
-                AddLog(ch, $"Register : 0x{H503_DATA_OIS_X_REG[i].ToString("X2")} , Data : 0x{H503_DATA_OIS_X[i].ToString("X2")} ");
-            }
+                for (int i = 0; i < H503_DATA_OIS_X.Length; i++)
+                {
+                    DWDrvIC.Controls.WriteByte(DWDrvIC.OISX_Addr, H503_DATA_OIS_X_REG[i], 1, H503_DATA_OIS_X[i]);
+                    AddLog(ch, $"Register : 0x{H503_DATA_OIS_X_REG[i].ToString("X2")} , Data : 0x{H503_DATA_OIS_X[i].ToString("X2")} ");
+                }
 
-            for (int i = 0; i < H503_DATA_OIS_Y.Length; i++)
-            {
-                DWDrvIC.Controls.WriteByte(DWDrvIC.OISY_Addr, H503_DATA_OIS_Y_REG[i], 1, H503_DATA_OIS_Y[i]);
-                AddLog(ch, $"Register : 0x{H503_DATA_OIS_Y_REG[i].ToString("X2")} , Data : 0x{H503_DATA_OIS_Y[i].ToString("X2")} ");
+                for (int i = 0; i < H503_DATA_OIS_Y.Length; i++)
+                {
+                    DWDrvIC.Controls.WriteByte(DWDrvIC.OISY_Addr, H503_DATA_OIS_Y_REG[i], 1, H503_DATA_OIS_Y[i]);
+                    AddLog(ch, $"Register : 0x{H503_DATA_OIS_Y_REG[i].ToString("X2")} , Data : 0x{H503_DATA_OIS_Y[i].ToString("X2")} ");
+                }
             }
 
             var byte1 = STATIC.DW9836.ReadRegisterPIDH503(AxisTypeDW.AxisX);
