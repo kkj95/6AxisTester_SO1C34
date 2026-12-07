@@ -2871,7 +2871,7 @@ namespace FZ4P
             RealValueCollectionX.AddRange(LinCompValueX);
             RealValueCollectionY.AddRange(LinCompValueY);
 
-            AddLog(ch, $"RealValue X \t RealValue X");
+            AddLog(ch, $"RealValue X \t RealValue Y");
 
             for (int i = 0; i < RealValueCollectionX.Count; i++)
             {
@@ -2911,7 +2911,7 @@ namespace FZ4P
                 res = Measure();
                 Wait(100);
                 var positionx = DWDrvIC.ReadOISHall(0, AxisX, 0);
-                var positiony = DWDrvIC.ReadOISHall(0, AxisX, 0);
+                var positiony = DWDrvIC.ReadOISHall(0, AxisY, 0);
                 checkReadHallX.Add(positionx);
                 checkReadHallY.Add(positiony);
             }
