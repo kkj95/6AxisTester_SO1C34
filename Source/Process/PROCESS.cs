@@ -667,6 +667,9 @@ namespace FZ4P
                 Process.Wait(10);
 
             int CodeRange = 0;
+            double Scale = 0.0;
+            if (!Option.OISTYPE_AKM) Scale = 0.25;
+            else Scale = 0.5;
 
             foreach (var Cal in CalList[ch])
             {
@@ -699,9 +702,9 @@ namespace FZ4P
                                     {
                                         if (tmpRes.CodeX[i] >= OISXCenter - CodeRange && tmpRes.CodeX[i] <= OISXCenter + CodeRange)
                                         {
-                                            ChartTop[ch].C.Series[0].Points.AddXY(tmpRes.CodeX[i] * 0.25, tmpRes.StrokeX[i]); //  stroke
-                                            ChartTop[ch].C.Series[3].Points.AddXY(tmpRes.CodeX[i] * 0.25, tmpRes.Current[i]); //  current
-                                            ChartTop[ch].C.Series[6].Points.AddXY(tmpRes.CodeX[i] * 0.25, (tmpRes.HallX[i] * 0.25) / 10); //  hall
+                                            ChartTop[ch].C.Series[0].Points.AddXY(tmpRes.CodeX[i] * Scale, tmpRes.StrokeX[i]); //  stroke
+                                            ChartTop[ch].C.Series[3].Points.AddXY(tmpRes.CodeX[i] * Scale, tmpRes.Current[i]); //  current
+                                            ChartTop[ch].C.Series[6].Points.AddXY(tmpRes.CodeX[i] * Scale, (tmpRes.HallX[i] * Scale) / 10); //  hall
                                         }
                                     }
                                 });
@@ -736,6 +739,7 @@ namespace FZ4P
                             }
 
                             CodeRange = Condition.iYPlotRange;
+
                             //Stroke
                             if (ChartTop[ch].C.InvokeRequired)
                             {
@@ -745,11 +749,11 @@ namespace FZ4P
                                     {
                                         if (tmpRes.CodeY[i] >= OISYCenter - CodeRange && tmpRes.CodeY[i] <= OISYCenter + CodeRange)
                                         {
-                                            ChartTop[ch].C.Series[1].Points.AddXY((tmpRes.CodeY[i] * 0.25), tmpRes.StrokeY[i]); //  stroke
+                                            ChartTop[ch].C.Series[1].Points.AddXY((tmpRes.CodeY[i] * Scale), tmpRes.StrokeY[i]); //   stroke
                                                                                                                                 //   ChartTop[ch].C.Series[9].Points.AddXY(Cal.CodeY1[i], Cal.StrokeY1[i]); //  stroke 1
-                                                                                                                                // ChartTop[ch].C.Series[10].Points.AddXY(Cal.CodeY2[i], Cal.StrokeY2[i]); //  stroke 2
-                                            ChartTop[ch].C.Series[4].Points.AddXY((tmpRes.CodeY[i] * 0.25), tmpRes.Current[i]); //  current
-                                            ChartTop[ch].C.Series[7].Points.AddXY((tmpRes.CodeY[i] * 0.25), (tmpRes.HallY[i] * 0.25) / 10); //  hall
+                                                                                                                                //   ChartTop[ch].C.Series[10].Points.AddXY(Cal.CodeY2[i], Cal.StrokeY2[i]); //  stroke 2
+                                            ChartTop[ch].C.Series[4].Points.AddXY((tmpRes.CodeY[i] * Scale), tmpRes.Current[i]); //   current
+                                            ChartTop[ch].C.Series[7].Points.AddXY((tmpRes.CodeY[i] * Scale), (tmpRes.HallY[i] * Scale) / 10); //  hall
                                         }
                                     }
                                 });
@@ -760,11 +764,11 @@ namespace FZ4P
                                 {
                                     if (tmpRes.CodeY[i] >= OISYCenter - CodeRange && tmpRes.CodeY[i] <= OISYCenter + CodeRange)
                                     {
-                                        ChartTop[ch].C.Series[1].Points.AddXY((tmpRes.CodeY[i] * 0.25), tmpRes.StrokeY[i]); //  stroke
+                                        ChartTop[ch].C.Series[1].Points.AddXY((tmpRes.CodeY[i] * Scale), tmpRes.StrokeY[i]); //   stroke
                                                                                                                             //   ChartTop[ch].C.Series[9].Points.AddXY(Cal.CodeY1[i], Cal.StrokeY1[i]); //  stroke 1
-                                                                                                                            // ChartTop[ch].C.Series[10].Points.AddXY(Cal.CodeY2[i], Cal.StrokeY2[i]); //  stroke 2
-                                        ChartTop[ch].C.Series[4].Points.AddXY((tmpRes.CodeY[i] * 0.25), tmpRes.Current[i]); //  current
-                                        ChartTop[ch].C.Series[7].Points.AddXY((tmpRes.CodeY[i] * 0.25), (tmpRes.HallY[i] * 0.25) / 10); //  hall
+                                                                                                                            //   ChartTop[ch].C.Series[10].Points.AddXY(Cal.CodeY2[i], Cal.StrokeY2[i]); //  stroke 2
+                                        ChartTop[ch].C.Series[4].Points.AddXY((tmpRes.CodeY[i] * Scale), tmpRes.Current[i]); //   current
+                                        ChartTop[ch].C.Series[7].Points.AddXY((tmpRes.CodeY[i] * Scale), (tmpRes.HallY[i] * Scale) / 10); //  hall
                                     }
                                 }
                             }
@@ -1312,7 +1316,7 @@ namespace FZ4P
                     }
                 }
 
-                if (Model.MCType != "Posture_S" && InspType != 0)
+                if ((Model.MCType != "Posture_S" && InspType != 0) || Model.MCType == "Normal")
                     LoadSeq();
                 Process.Wait(100);
 
