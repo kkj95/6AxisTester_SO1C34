@@ -116,8 +116,8 @@ namespace FZ4P
             CollectionHelper.FindCollection(ItemList, "OIS LinearityCompensation", Act_OISLinComp);
             CollectionHelper.FindCollection(ItemList, "OIS Gain Margin", OISGM_AKM);
             CollectionHelper.FindCollection(ItemList, "OIS Phase Margin", OISPM_AKM);
-            //CollectionHelper.FindCollection(ItemList, "OIS Gain Margin Low", OISGM_LOW);
-            //CollectionHelper.FindCollection(ItemList, "OIS Phase Margin Low", OISPM_LOW);
+            CollectionHelper.FindCollection(ItemList, "OIS Gain Margin Low", OISGM_Low_AKM);
+            CollectionHelper.FindCollection(ItemList, "OIS Phase Margin Low", OISPM_Low_AKM);
             CollectionHelper.FindCollection(ItemList, "SineWave Test", OISSineWaveAKM);
             CollectionHelper.FindCollection(ItemList, "Ringing Test", OISRingingAKM);
         }
@@ -283,6 +283,87 @@ namespace FZ4P
 
             PassFails[0].Results[(int)SpecItem.FRAY_GainMargin].Val = Math.Abs(fra_result.gain_margin);
             ShowDataResults(ch, (int)SpecItem.FRAY_GainMargin, (int)SpecItem.FRAY_GainMargin, InspType.Normal, new double[] { });
+        }
+
+        void OISPM_Low_AKM(int ch, string testItem, int inspCnt)
+        {
+            double[] res = new double[2];
+
+            sFRA_Margin fra_result = new sFRA_Margin();
+            sFRA_TestSetting fra_setting = new sFRA_TestSetting()
+            {
+                ois_slave_id = (byte)(DWDrvIC.OISX_Addr << 1),
+                ois_mode = 0x00,
+                test_point = Condition.iFRAStep_LOW,
+                amplitude = Condition.iXAmplitude_LOW,
+                dc_bias_ofst = Condition.iXOffset_LOW,
+                start_freq = Condition.iXChirpTo_LOW,
+                end_freq = Condition.iXChirpFrom_LOW,
+            };
+
+            OISPM_AKM(ch, (int)AxisTypeDW.AxisX, fra_setting, ref fra_result);
+
+            //PassFails[0].Results[(int)SpecItem.FRAX_GainMargin_10Hz].Val = fra_result.freq10HzGain;
+            PassFails[0].Results[(int)SpecItem.FRAX_PhaseMarginLow].Val = fra_result.phase_margin;
+            ShowDataResults(ch, (int)SpecItem.FRAX_PhaseMarginLow, (int)SpecItem.FRAX_PhaseMarginLow, InspType.Normal, new double[] { });
+            //ShowDataResults(ch, (int)SpecItem.FRAX_GainMargin_10Hz, (int)SpecItem.FRAX_GainMargin_10Hz, InspType.Normal, new double[] { });
+
+            fra_result = new sFRA_Margin();
+            fra_setting = new sFRA_TestSetting()
+            {
+                ois_slave_id = (byte)(DWDrvIC.OISY_Addr << 1),
+                ois_mode = 0x00,
+                test_point = Condition.iFRAStep_LOW,
+                amplitude = Condition.iYAmplitude_LOW,
+                dc_bias_ofst = Condition.iYOffset_LOW,
+                start_freq = Condition.iYChirpTo_LOW,
+                end_freq = Condition.iYChirpFrom_LOW,
+            };
+
+            OISPM_AKM(ch, (int)AxisTypeDW.AxisY, fra_setting, ref fra_result);
+
+            //PassFails[0].Results[(int)SpecItem.FRAY_GainMargin_10Hz].Val = fra_result.freq10HzGain;
+            PassFails[0].Results[(int)SpecItem.FRAY_PhaseMarginLow].Val = fra_result.phase_margin;
+            ShowDataResults(ch, (int)SpecItem.FRAY_PhaseMarginLow, (int)SpecItem.FRAY_PhaseMarginLow, InspType.Normal, new double[] { });
+            //ShowDataResults(ch, (int)SpecItem.FRAY_GainMargin_10Hz, (int)SpecItem.FRAY_GainMargin_10Hz, InspType.Normal, new double[] { });
+        }
+        void OISGM_Low_AKM(int ch, string testItem, int inspCnt)
+        {
+            double[] res = new double[2];
+
+            sFRA_Margin fra_result = new sFRA_Margin();
+            sFRA_TestSetting fra_setting = new sFRA_TestSetting()
+            {
+                ois_slave_id = (byte)(DWDrvIC.OISX_Addr << 1),
+                ois_mode = 0x00,
+                test_point = Condition.iFRAStep_GM_Low,
+                amplitude = (int)Condition.iXAmplitude_GM_Low,
+                dc_bias_ofst = (int)Condition.iXOffset_GM_Low,
+                start_freq = Condition.iXChirpTo_GM_Low,
+                end_freq = Condition.iXChirpFrom_GM_Low
+            };
+
+            OISGM_AKM(ch, (int)AxisTypeDW.AxisX, fra_setting, ref fra_result);
+
+            PassFails[0].Results[(int)SpecItem.FRAX_GainMarginLow].Val = Math.Abs(fra_result.gain_margin);
+            ShowDataResults(ch, (int)SpecItem.FRAX_GainMarginLow, (int)SpecItem.FRAX_GainMarginLow, InspType.Normal, new double[] { });
+
+            fra_result = new sFRA_Margin();
+            fra_setting = new sFRA_TestSetting()
+            {
+                ois_slave_id = (byte)(DWDrvIC.OISY_Addr << 1),
+                ois_mode = 0x00,
+                test_point = Condition.iFRAStep_GM_Low,
+                amplitude = (int)Condition.iYAmplitude_GM_Low,
+                dc_bias_ofst = (int)Condition.iYOffset_GM_Low,
+                start_freq = Condition.iYChirpTo_GM_Low,
+                end_freq = Condition.iYChirpFrom_GM_Low,
+            };
+
+            OISGM_AKM(ch, (int)AxisTypeDW.AxisY, fra_setting, ref fra_result);
+
+            PassFails[0].Results[(int)SpecItem.FRAY_GainMarginLow].Val = Math.Abs(fra_result.gain_margin);
+            ShowDataResults(ch, (int)SpecItem.FRAY_GainMarginLow, (int)SpecItem.FRAY_GainMarginLow, InspType.Normal, new double[] { });
         }
 
 
