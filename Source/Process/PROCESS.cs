@@ -1519,15 +1519,17 @@ namespace FZ4P
                         STATIC.Rcp.tt.St += ellipse;
                         STATIC.Rcp.tt.CurrentST += ellipse;
                     }
+                    if(!Option.OISTYPE_AKM)
+                    {
+                        AddLog(ch, "AF PID Data Check");
+                        AFPIDChecked(ch);
 
-                    AddLog(ch, "AF PID Data Check");
-                    AFPIDChecked(ch);
+                        AddLog(ch, "OIS PID Data Check X");
+                        PIDChecked(ch, 0);
 
-                    AddLog(ch, "OIS PID Data Check X");
-                    PIDChecked(ch, 0);
-
-                    AddLog(ch, "OIS PID Data Check Y");
-                    PIDChecked(ch, 1);
+                        AddLog(ch, "OIS PID Data Check Y");
+                        PIDChecked(ch, 1);
+                    }
 
                     if (!SuddenStop)
                     {

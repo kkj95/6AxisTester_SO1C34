@@ -131,7 +131,7 @@ namespace FZ4P
                 }
             }
 
-            LogAction(ch, string.Format("Freq = 10, 10Hz Gain = {1}", gain10Hz));
+            LogAction(ch, string.Format("Freq = 10, 10Hz Gain = {0}", gain10Hz));
             fra_result.freq10HzGain = gain10Hz;
 
             Thread.Sleep(100);
