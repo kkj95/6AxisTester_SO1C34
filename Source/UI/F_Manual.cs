@@ -554,7 +554,7 @@ namespace FZ4P.UI
             bool State = ((CheckBox)sender).Checked;
             int iTag = int.Parse(((CheckBox)sender).Tag.ToString());
             if(iTag == 0)
-                _i2CToI3C.SetI3CByPaaMode(State);
+                _i2CToI3C.SetI3CByPassMode(State);
             if (iTag == 1)
                 _i2CToI3C.SetSWReset(State);
         }

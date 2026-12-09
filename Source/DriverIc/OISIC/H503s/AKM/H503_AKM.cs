@@ -16,7 +16,7 @@ namespace FZ4P.DriverIc.OISIC.H503s.AKM
 
         }
 
-        public override void SetI3CByPaaMode(bool Onoff)
+        public override void SetI3CByPassMode(bool Onoff)
         {
         }
         public override void SetH503WakeUp()

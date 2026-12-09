@@ -3171,7 +3171,7 @@ namespace FZ4P
             {
                 if (name.Contains("OIS X Scan") || name.Contains("OIS Y Scan") || name.Contains("SineWave Tes") || name.Contains("Ringing Test"))
                 {
-                    STATIC.MCUH503.SetI3CByPaaMode(OnOff);
+                    STATIC.MCUH503.SetI3CByPassMode(OnOff);
                     if(OnOff)
                         AddLog(0, "ByPass ON");
                     else
