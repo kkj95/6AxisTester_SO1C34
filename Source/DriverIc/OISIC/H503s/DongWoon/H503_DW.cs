@@ -14,7 +14,7 @@ namespace FZ4P.DriverIc.OISIC.H503s.DongWoon
         {
         }
 
-        public override void SetI3CByPaaMode(bool Onoff)
+        public override void SetI3CByPassMode(bool Onoff)
         {
             int slaveId = GetAxisTypeID(AxisTypeDW.AxisX);
             if (Onoff)

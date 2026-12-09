@@ -1107,7 +1107,7 @@ namespace FZ4P
             AddLog(ch, $"Move AF Position :  {Condition.OISCalAFPos}");
 
             #region OIS Hall Calibration
-            STATIC.MCUH503.SetI3CByPaaMode(true);
+            STATIC.MCUH503.SetI3CByPassMode(true);
             Thread.Sleep(100);
 
             DWDrvIC.SetOperationMode(AxisTypeDW.AxisX, OperationTypeDW.StandbyMode);
@@ -1155,7 +1155,7 @@ namespace FZ4P
             STATIC.DW9836.Set_PT((int)AxisTypeDW.AxisX, true);
             STATIC.DW9836.Set_PT((int)AxisTypeDW.AxisY, true);
 
-            STATIC.MCUH503.SetI3CByPaaMode(false);
+            STATIC.MCUH503.SetI3CByPassMode(false);
             Thread.Sleep(100);
 
             LEDs_All_On(ch, true);
@@ -1229,7 +1229,7 @@ namespace FZ4P
 
             STATIC.Dln.HWReset(STATIC.MCUH503).Connected(STATIC.MCUH503);
             #region OIS Hall Calibration
-            STATIC.MCUH503.SetI3CByPaaMode(false);
+            STATIC.MCUH503.SetI3CByPassMode(false);
             Thread.Sleep(100);
 
             DWDrvIC.SetOperationMode(AxisTypeDW.AxisX, OperationTypeDW.StandbyMode);
@@ -2307,7 +2307,7 @@ namespace FZ4P
 
         private void PIDChecked(int ch, int iAxis)
         {
-            STATIC.MCUH503.SetI3CByPaaMode(true);
+            STATIC.MCUH503.SetI3CByPassMode(true);
             Thread.Sleep(1000);
             bool NgFlg = false;
             int SlaveID = 0;
@@ -2372,7 +2372,7 @@ namespace FZ4P
                 AddLog(ch, element);
             });
 
-            STATIC.MCUH503.SetI3CByPaaMode(false);
+            STATIC.MCUH503.SetI3CByPassMode(false);
         }
         private void AFPIDChecked(int ch)
         {
@@ -3015,7 +3015,7 @@ namespace FZ4P
                 AddLog(ch, $"{TargetCode[i]}\t{checkReadHallX[i].ToString("F2")}\t{checkReadHallY[i].ToString("F2")}");
             }
 
-            STATIC.MCUH503.SetI3CByPaaMode(false);
+            STATIC.MCUH503.SetI3CByPassMode(false);
             Wait(500);
             var tmprealX1 = DWDrvIC.LiearCompRead(AxisX);
             var tmprealY1 = DWDrvIC.LiearCompRead(AxisY);
@@ -3026,7 +3026,7 @@ namespace FZ4P
                 AddLog(ch, $"\t{tmprealX1[i].ToString("F2")}\t{tmprealY1[i].ToString("F2")}");
             }
 
-            STATIC.MCUH503.SetI3CByPaaMode(true);
+            STATIC.MCUH503.SetI3CByPassMode(true);
             AddLog(ch, $"ByPass ON");
             Wait(500);
 
@@ -3039,7 +3039,7 @@ namespace FZ4P
                 AddLog(ch, $"\t{tmprealX[i].ToString("F2")}\t{tmprealY[i].ToString("F2")}");
             }
 
-            STATIC.MCUH503.SetI3CByPaaMode(false);
+            STATIC.MCUH503.SetI3CByPassMode(false);
 
             PassFails[ch].Results[(int)SpecItem.OISLCCComp].Val = 0;
             ShowDataResults(ch, (int)SpecItem.OISLCCComp, (int)SpecItem.OISLCCComp, InspType.OKNG, new double[] { });

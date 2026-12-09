@@ -14,7 +14,7 @@ namespace FZ4P.DriverIc.Interfaces
     public interface I2CTOI3C_Function
     {
         IOISFunction OIS { get; }
-        void SetI3CByPaaMode(bool Onoff);
+        void SetI3CByPassMode(bool Onoff);
         void SetH503WakeUp();
         void SetSWReset(bool OnOff);
 
