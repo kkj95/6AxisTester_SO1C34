@@ -3207,10 +3207,10 @@ namespace FZ4P
                 var realX = DWDrvIC.LiearCompRead(0);
                 var realY = DWDrvIC.LiearCompRead(1);
 
-                AddLog(0, $"RealValueChecked X \t RealValueCehcked X");
-                for (int i = 0; i < realX.Count; i++)
+                AddLog(0, $"RealValueChecked Y \t RealValueCehcked Y");
+                for (int i = 0; i < realY.Count; i++)
                 {
-                    AddLog(0, $"{realX[i].ToString("F2")}\t{realY[i].ToString("F2")}");
+                    AddLog(0, $"{realY[i].ToString("F2")}\t{realY[i].ToString("F2")}");
                 }
                 AddLog(0, $"END");
             }
