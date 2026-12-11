@@ -262,7 +262,7 @@ namespace FZ4P.DriverIc.OISIC
 
             int SlaveID = GetAxisTypeID((AxisTypeDW)axis);
             
-            var pcal = (_controls.ReadByte(SlaveID, (int)RegisterMap7326.HallCal_PCal_Low, 1)<<8)
+            var pcal = (_controls.ReadByte(SlaveID, (int)RegisterMap7326.HallCal_PCal_Low, 1) << 8)
                         + (_controls.ReadByte(SlaveID, (int)RegisterMap7326.HallCal_PCal_Low + 1, 1));
             var ncal = (_controls.ReadByte(SlaveID, (int)RegisterMap7326.HallCal_NCal_Low, 1) << 8)
                         + (_controls.ReadByte(SlaveID, (int)RegisterMap7326.HallCal_NCal_Low + 1, 1));

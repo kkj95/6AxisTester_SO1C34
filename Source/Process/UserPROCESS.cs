@@ -1636,9 +1636,9 @@ namespace FZ4P
 
                         return false;
                     }
-                    string s = $"0x30 : 0x{lincoef[0].ToString("X")}, 0x31 : 0x{lincoef[1].ToString("X")}, 0x32 : 0x{lincoef[2].ToString("X")}, 0x33 : 0x{lincoef[3].ToString("X")}, 0x34 : 0x{lincoef[4].ToString("X")}\r\n" +
-                     $"0x35 : 0x{lincoef[5].ToString("X")}, 0x36 : 0x{lincoef[6].ToString("X")}, 0x37 : 0x{lincoef[7].ToString("X")}, 0x38 : 0x{lincoef[8].ToString("X")}, 0x39 : 0x{lincoef[9].ToString("X")}\r\n" +
-                     $"0x3A : 0x{lincoef[10].ToString("X")}, 0x3B : 0x{lincoef[11].ToString("X")}, 0x3C : 0x{lincoef[12].ToString("X")}";
+                    string s = $"0x30 : 0x{lincoef[0].ToString("X2")}, 0x31 : 0x{lincoef[1].ToString("X2")}, 0x32 : 0x{lincoef[2].ToString("X2")}, 0x33 : 0x{lincoef[3].ToString("X2")}, 0x34 : 0x{lincoef[4].ToString("X2")}\r\n" +
+                     $"0x35 : 0x{lincoef[5].ToString("X2")}, 0x36 : 0x{lincoef[6].ToString("X2")}, 0x37 : 0x{lincoef[7].ToString("X2")}, 0x38 : 0x{lincoef[8].ToString("X2")}, 0x39 : 0x{lincoef[9].ToString("X2")}\r\n" +
+                     $"0x3A : 0x{lincoef[10].ToString("X2")}, 0x3B : 0x{lincoef[11].ToString("X2")}, 0x3C : 0x{lincoef[12].ToString("X2")}";
 
                     AddLog(ch, s);
                     DrvIC.Move(ch, "AF", AFCenter);
@@ -3256,8 +3256,8 @@ namespace FZ4P
                 var calDataCollection = DrvIC.GetOISHallCal(i);
                 calData = calDataCollection.Select(element => element >> 4).ToArray();
 
-                if (i == 0)  AddLog(ch, $"Before OIS Cal X -> {calData[0].ToString("X2")}, {calData[1].ToString("X2")} OK");
-                else AddLog(ch, $"Before OIS Cal Y -> {calData[0].ToString("X2")}, {calData[1].ToString("X2")} OK");
+                if (i == 0)  AddLog(ch, $"Before OIS Cal X -> {calData[0].ToString("X3")}, {calData[1].ToString("X3")} OK");
+                else AddLog(ch, $"Before OIS Cal Y -> {calData[0].ToString("X3")}, {calData[1].ToString("X3")} OK");
 
                 DrvIC.Control.WriteByte(slaveAddr, 0x02, 1, 0x01);
                 Thread.Sleep(300);
@@ -3269,8 +3269,8 @@ namespace FZ4P
 
                 if ((calData[0] < 0x800) && (0x800 < calData[1] &&  0xFFF > calData[1]))
                 {
-                    if (i == 0) AddLog(ch, $"OIS Cal X -> {calData[0].ToString("X2")}, {calData[1].ToString("X2")} OK");
-                    else AddLog(ch, $"OIS Cal Y -> {calData[0].ToString("X2")}, {calData[1].ToString("X2")} OK");
+                    if (i == 0) AddLog(ch, $"OIS Cal X -> {calData[0].ToString("X3")}, {calData[1].ToString("X3")} OK");
+                    else AddLog(ch, $"OIS Cal Y -> {calData[0].ToString("X3")}, {calData[1].ToString("X3")} OK");
                 }
                 else
                 {
@@ -3334,7 +3334,7 @@ namespace FZ4P
         /// <returns></returns>
         private bool OISLinComp(int ch, int axis)
         {
-            AddLog(ch, "<<<  OIS Linearity comp. Start  >>>");
+            AddLog(ch, $"<<<  OIS Linearity comp. {(axis == 0 ? "X" :"Y")} Axis Start  >>>");
 
             int addr = axis == 0 ? DrvIC.OISX_Addr : DrvIC.OISY_Addr;
             string AxisName = axis == 0 ? "X" : "Y";
@@ -3416,7 +3416,7 @@ namespace FZ4P
             DrvIC.LiearCompWrite(axis, TypeCollection);
             
             LEDs_All_On(0, false);
-            AddLog(ch, "<<<  OIS Linearity comp. End  >>>");
+            AddLog(ch, $"<<<  OIS Linearity comp. {(axis == 0 ? "X" :"Y")} Axis End  >>>");
             return true;
         }
         private void OIS_LinearityComp_Reset(int ch, int Axis)
