@@ -176,7 +176,7 @@ namespace FZ4P.DriverIc.OISIC
             Process.AddLog(ch, $" ====  AK7314 (Addr:{(AFSlaveAddr << 1).ToString("X2")}, PID Ver:{PIDVer}, Pro ID:{ProductID.ToString("X2")}) ===");
             Process.AddLog(ch, "");
             Process.AddLog(ch, $"PCal : {Pcal}, Ncal : {Ncal}");
-            Process.AddLog(ch, $"PVT : {PVT}, NVT : {NVT}");
+            //Process.AddLog(ch, $"PVT : {PVT}, NVT : {NVT}");
         }
         public void AK7326_IC_Data(int ch)
         {
