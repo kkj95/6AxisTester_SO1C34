@@ -58,6 +58,7 @@ namespace FZ4P
             board_info[0] = _i2cControl.ReadByte(_fraFunction.FRA_Addr, (int)RegisterMapFRA.BOARD_INFO, 1);
             LogAction(ch, string.Format("[echo_fra_single_measurement] FRA Board Info = 0x{0:X2}", board_info[0]));
 
+
             if (board_info[0] != FRA_BOARD_INFO)
             {
                 LogAction(ch, "Echo_FRA_Measurement] FRA Board Info Error!!!");
@@ -80,9 +81,11 @@ namespace FZ4P
 
 
             WriteByte((int)RegisterMapFRA.I2C_CH, 0x02);                                                                        //Default(0x01) : 0x01-Ch1(AF) 0x02-Ch1(OIS)
+
             Thread.Sleep(100);
             u08_dat1[0] = _i2cControl.ReadByte(_fraFunction.FRA_Addr, (int)RegisterMapFRA.I2C_CH2_IOVDD, 1);
             LogAction(ch, string.Format("[echo_fra_single_measurement] I2C CH Selected (REG 0x12) = 0x{0:X2}", u08_dat1[0]));
+
 
             /* ==================================
              * Calculate Frequency step (+ dedup)
@@ -193,6 +196,7 @@ namespace FZ4P
             ret = BitConverter.ToInt16(new byte[2] { u08_dat2[0], u08_dat1[0] }, 0);
             LogAction(ch, string.Format("[echo_fra_single_measurement] FRA Offset(REG 0x06): 0x{0:X2}", ret));
 
+
             //m__G.fGraph.DriverIC.ReadFromDW9785_FRA(ch, 0x02, 1, sts_check);
 
             /* --------------------
@@ -221,7 +225,7 @@ namespace FZ4P
                 if (cnt == (TEST_LIMIT_CNT))
                 {
                     err_list[0] = ReadByte((int)RegisterMapFRA.ERROR_CODE);
-                    LogAction(ch, string.Format("[echo_fra_single_measurement] Mode ON timeout (Status={0}, Err={1})",
+                    LogAction(ch, string.Format("[echo_fra_single_measurement] Mode ON timeout (Status={0}, Err=0x{1:X2})",
                         sts_check[0], err_list[0]));
                     _fraFunction.FRA_Echoboard_StartStop(ch, StartStopType.Stop);
                     Thread.Sleep(100);

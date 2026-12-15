@@ -23,13 +23,15 @@ namespace FZ4P.DriverIc.OISIC
 
         //TODO : 테스트 가능시 메서드 처리 제거함.
         #region public DW 기능들...
-        public virtual void SetI3CByPassMode(bool Onoff)
+        public virtual void SetI3CByPassMode(bool Onoff, AxisTypeDW axis) 
         {
             int slaveId = GetAxisTypeID(AxisTypeDW.AxisX);
+
             if (Onoff)
                 _controls.WriteByte(slaveId, 0xE6, 1, 0x01);
             else
                 _controls.WriteByte(slaveId, 0xE6, 1, 0x00);
+            Process.Wait(500);
         }
         public virtual void SetH503WakeUp()
         {

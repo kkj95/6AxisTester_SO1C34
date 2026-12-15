@@ -3165,14 +3165,15 @@ namespace FZ4P
             
         }
 
-        private void ScanByPassModeOnOff(string name, bool OnOff, bool OptionState)
+        private void ScanByPassModeOnOff(string name, bool OnOff, bool OptionState, AxisTypeDW axis)
         {
             if (OptionState)
             {
                 if (name.Contains("OIS X Scan") || name.Contains("OIS Y Scan") || name.Contains("SineWave Tes") || name.Contains("Ringing Test"))
                 {
-                    STATIC.MCUH503.SetI3CByPassMode(OnOff);
-                    if(OnOff)
+
+                    STATIC.MCUH503.SetI3CByPassMode(OnOff, axis);
+                    if (OnOff)
                         AddLog(0, "ByPass ON");
                     else
                         AddLog(0, "ByPass OFF");
@@ -3182,8 +3183,10 @@ namespace FZ4P
         //TODO : ByPass True
         public void Act_ScanCode(int port, string testItem, int InspCnt)
         {
-            ScanByPassModeOnOff(testItem, true, Option.ByPassUse);
-            Thread.Sleep(500);
+            ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisX);
+
+            //ScanByPassModeOnOff(testItem, true, Option.ByPassUse);
+            //Thread.Sleep(500);
             if (testItem.Contains("OIS X Scan"))
             {
                 var loopBackData = STATIC.Process.DWDrvIC.LiearCompEnable((int)AxisTypeDW.AxisX, true);
@@ -3221,19 +3224,38 @@ namespace FZ4P
             LEDs_All_On(port, false);
             Process_CalcCodeTest(port, testItem, InspCnt);
 
-            ScanByPassModeOnOff(testItem, false, Option.ByPassUse);
-            Thread.Sleep(500);
+
+            ScanByPassModeOnOff(testItem, false, Option.ByPassUse, AxisTypeDW.AxisX);
+            
+            //ScanByPassModeOnOff(testItem, false, Option.ByPassUse);
+            //Thread.Sleep(500);
         }
         public void Act_ScanCodeAKM(int port, string testItem, int InspCnt)
         {
+            if (testItem.Contains("OIS X Scan"))
+            {
+                ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisX);
+            }
+            else if (testItem.Contains("OIS Y Scan"))
+            {
+                ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisY);
+            }
+
             MakeWaveform(testItem);
             LEDs_All_On(port, true);
             Process_ScanCodeTest(port, testItem, InspCnt);
             LEDs_All_On(port, false);
             Process_CalcCodeTest(port, testItem, InspCnt);
 
-            ScanByPassModeOnOff(testItem, false, Option.ByPassUse);
-            Thread.Sleep(500);
+            if (testItem.Contains("OIS X Scan"))
+            {
+                ScanByPassModeOnOff(testItem, false, Option.ByPassUse, AxisTypeDW.AxisX);
+            }
+            else if (testItem.Contains("OIS Y Scan"))
+            {
+                ScanByPassModeOnOff(testItem, false, Option.ByPassUse, AxisTypeDW.AxisY);
+            }
+            //Thread.Sleep(500);
         }
         private void Act_ScanTimeCode(int port, string testItem, int InspCnt)
         {

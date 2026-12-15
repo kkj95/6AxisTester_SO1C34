@@ -34,6 +34,8 @@ namespace FZ4P.UI
         string[] indexCh = { "0", "1" };
         string[] indexAxis = { "OIS", "AF" };
 
+        Option option = new Option();
+
         private string _readHall;
         public string ReadHall
         {
@@ -505,7 +507,7 @@ namespace FZ4P.UI
         {
             var afMinCode = _afFunction.AF_MIN_CODE;
             var oisMinCode = _oISFunction.OIS_MIN_CODE;
-            //_afFunction.AFMove(0, afMinCode);
+            _afFunction.AFMove(0, afMinCode);
             _oISFunction.OISMove(0, oisMinCode, oisMinCode);
         }
 
@@ -513,7 +515,7 @@ namespace FZ4P.UI
         {
             var afMidCode = _afFunction.AF_MID_CODE;
             var oisMidCode = _oISFunction.OIS_MID_CODE;
-            //_afFunction.AFMove(0, afMidCode);
+            _afFunction.AFMove(0, afMidCode);
             _oISFunction.OISMove(0, oisMidCode, oisMidCode);
         }
 
@@ -521,7 +523,7 @@ namespace FZ4P.UI
         {
             var afMidCode = _afFunction.AF_MAX_CODE-1;
             var oisMidCode = _oISFunction.OIS_MAX_CODE-1;
-            //_afFunction.AFMove(0, afMidCode);
+            _afFunction.AFMove(0, afMidCode);
             _oISFunction.OISMove(0, oisMidCode, oisMidCode);
         }
 
@@ -554,7 +556,12 @@ namespace FZ4P.UI
             bool State = ((CheckBox)sender).Checked;
             int iTag = int.Parse(((CheckBox)sender).Tag.ToString());
             if(iTag == 0)
-                _i2CToI3C.SetI3CByPassMode(State);
+            {
+
+                _i2CToI3C.SetI3CByPassMode(State, AxisTypeDW.AxisX);
+                if (option.OISTYPE_AKM) _i2CToI3C.SetI3CByPassMode(State, AxisTypeDW.AxisY);
+            }
+
             if (iTag == 1)
                 _i2CToI3C.SetSWReset(State);
         }

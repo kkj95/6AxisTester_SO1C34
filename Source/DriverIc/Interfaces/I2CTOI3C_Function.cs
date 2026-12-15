@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms.DataVisualization.Charting;
 
 namespace FZ4P.DriverIc.Interfaces
 {
@@ -14,7 +15,7 @@ namespace FZ4P.DriverIc.Interfaces
     public interface I2CTOI3C_Function
     {
         IOISFunction OIS { get; }
-        void SetI3CByPassMode(bool Onoff);
+        void SetI3CByPassMode(bool Onoff, AxisTypeDW axis); 
         void SetH503WakeUp();
         void SetSWReset(bool OnOff);
 

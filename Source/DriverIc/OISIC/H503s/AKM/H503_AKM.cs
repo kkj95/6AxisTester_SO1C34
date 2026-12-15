@@ -16,15 +16,38 @@ namespace FZ4P.DriverIc.OISIC.H503s.AKM
 
         }
 
-        public override void SetI3CByPassMode(bool Onoff)
+        public override void SetI3CByPassMode(bool Onoff, AxisTypeDW axis) // 
         {
+            int slaveId = GetAxisTypeID(axis);
+
+            if (Onoff)
+                _controls.WriteByte(slaveId, 0xD6, 1, 0x01);
+            else
+                _controls.WriteByte(slaveId, 0xD6, 1, 0x00);
+
+            Process.Wait(500);
+            //byte test =  _controls.ReadByte(slaveId, 0xD6, 1);
+
         }
         public override void SetH503WakeUp()
         { 
+
         }
         public override short GetI3CCheckBuffer(AxisTypeDW axisTypeDW, int bufferCheckType)
         {
-            return (short)0x00;
+
+            int slaveId = GetAxisTypeID(axisTypeDW);
+
+            ushort readWord = 0x0000;
+            if (bufferCheckType == 0)
+                readWord = _controls.Read2Byte(slaveId, 0xD6, 1);
+            else
+                readWord = _controls.Read2Byte(slaveId, 0xD6, 1);
+
+            var ReadData = (short)(readWord);
+
+            return (short)ReadData;
+            //return (short)0x00;
         }
         public override ushort GetVersionChecked(AxisTypeDW axisTypeDW)
         {

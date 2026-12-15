@@ -14,13 +14,15 @@ namespace FZ4P.DriverIc.OISIC.H503s.DongWoon
         {
         }
 
-        public override void SetI3CByPassMode(bool Onoff)
+        public override void SetI3CByPassMode(bool Onoff, AxisTypeDW axis) 
         {
             int slaveId = GetAxisTypeID(AxisTypeDW.AxisX);
+
             if (Onoff)
                 _controls.WriteByte(slaveId, 0xE6, 1, 0x01);
             else
                 _controls.WriteByte(slaveId, 0xE6, 1, 0x00);
+            Process.Wait(500);
         }
         public override void SetH503WakeUp()
         {

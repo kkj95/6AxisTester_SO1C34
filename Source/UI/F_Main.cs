@@ -1020,6 +1020,7 @@ namespace FZ4P
             Model.Save();
 
             InitModel();
+            STATIC.Lazyinit(Rcp.Option.OISTYPE_AKM);
             STATIC.Dln.SetSocketSensor(Option.SocketSensorUse);
         }
 

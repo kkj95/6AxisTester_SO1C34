@@ -1107,7 +1107,10 @@ namespace FZ4P
             AddLog(ch, $"Move AF Position :  {Condition.OISCalAFPos}");
 
             #region OIS Hall Calibration
-            STATIC.MCUH503.SetI3CByPassMode(true);
+            //STATIC.MCUH503.SetI3CByPassMode(true);
+
+            ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisX);
+
             Thread.Sleep(100);
 
             DWDrvIC.SetOperationMode(AxisTypeDW.AxisX, OperationTypeDW.StandbyMode);
@@ -1155,7 +1158,9 @@ namespace FZ4P
             STATIC.DW9836.Set_PT((int)AxisTypeDW.AxisX, true);
             STATIC.DW9836.Set_PT((int)AxisTypeDW.AxisY, true);
 
-            STATIC.MCUH503.SetI3CByPassMode(false);
+            //STATIC.MCUH503.SetI3CByPassMode(false);
+            ScanByPassModeOnOff(testItem, false, Option.ByPassUse, AxisTypeDW.AxisX);
+
             Thread.Sleep(100);
 
             LEDs_All_On(ch, true);
@@ -1229,7 +1234,8 @@ namespace FZ4P
 
             STATIC.Dln.HWReset(STATIC.MCUH503).Connected(STATIC.MCUH503);
             #region OIS Hall Calibration
-            STATIC.MCUH503.SetI3CByPassMode(false);
+            STATIC.MCUH503.SetI3CByPassMode(false, AxisTypeDW.AxisX);
+
             Thread.Sleep(100);
 
             DWDrvIC.SetOperationMode(AxisTypeDW.AxisX, OperationTypeDW.StandbyMode);
@@ -2307,7 +2313,9 @@ namespace FZ4P
 
         private void PIDChecked(int ch, int iAxis)
         {
-            STATIC.MCUH503.SetI3CByPassMode(true);
+
+            STATIC.MCUH503.SetI3CByPassMode(true, AxisTypeDW.AxisX);
+
             Thread.Sleep(1000);
             bool NgFlg = false;
             int SlaveID = 0;
@@ -2372,7 +2380,9 @@ namespace FZ4P
                 AddLog(ch, element);
             });
 
-            STATIC.MCUH503.SetI3CByPassMode(false);
+ 
+            STATIC.MCUH503.SetI3CByPassMode(false, AxisTypeDW.AxisX);
+
         }
         private void AFPIDChecked(int ch)
         {
@@ -2649,7 +2659,8 @@ namespace FZ4P
             {
                 AddLog(ch, "Echo_FRA_Measurement] FRA Board Info Error!!!");
             }
-            ScanByPassModeOnOff(testItem, false, true);
+            ScanByPassModeOnOff(testItem, true, true, AxisTypeDW.AxisX); // DW SineWave이 안나와서 ByPass 기능으로 처리
+
             AMA_TestSetting_Params param = new AMA_TestSetting_Params()
             {
                 Target_slave_id_X = (Condition.Slave_ID_X == 0) ? -1 : Condition.Slave_ID_X,
@@ -2675,7 +2686,7 @@ namespace FZ4P
                 $" NG Count X : {result.NgCountX.ToString()}," +
                 $" NG Count Y : {result.NgCountY.ToString()}");
 
-            ScanByPassModeOnOff(testItem, false, true);
+            ScanByPassModeOnOff(testItem, false, true, AxisTypeDW.AxisX);
 
             PassFails[0].Results[(int)SpecItem.FRAX_SineWave].Val = result.DeltaMaxX;
             PassFails[0].Results[(int)SpecItem.FRAY_SineWave].Val = result.DeltaMaxY;
@@ -2693,7 +2704,7 @@ namespace FZ4P
                 AddLog(ch, "Echo_FRA_Measurement] FRA Board Info Error!!!");
             }
 
-            ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisX);
+            ScanByPassModeOnOff(testItem, true, true, AxisTypeDW.AxisX);  // DW SineWave이 안나와서 ByPass 기능으로 처리
 
             AMA_RingingSetting_Params param = new AMA_RingingSetting_Params()
             {
@@ -2721,6 +2732,7 @@ namespace FZ4P
                 $" SettlingTimeY[{result.SettlingTimeY.ToString()}],");
 
             ScanByPassModeOnOff(testItem, false, true, AxisTypeDW.AxisX);
+
             PassFails[0].Results[(int)SpecItem.FRAX_Ringing].Val = result.SettlingTimeX;
             PassFails[0].Results[(int)SpecItem.FRAY_Ringing].Val = result.SettlingTimeY;
             ShowDataResults(ch, (int)SpecItem.FRAX_Ringing, (int)SpecItem.FRAX_Ringing, InspType.Normal, new double[] { });
@@ -2731,6 +2743,9 @@ namespace FZ4P
             byte[] u08_dat1 = new byte[1] { 0x00 };
             byte[] u08_dat2 = new byte[1] { 0x00 };
             var _Measurement = new Echo_AMA_Measurement_AKM(DrvIC.Control, DrvIC, AddLog);
+
+            ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisX);
+            ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisY);
 
             AMA_TestSetting_Params_AKM param = new AMA_TestSetting_Params_AKM()
             {
@@ -2749,7 +2764,9 @@ namespace FZ4P
                 $" NG Count X : {result.NgCountX.ToString()}," +
                 $" NG Count Y : {result.NgCountY.ToString()}");
 
-            ScanByPassModeOnOff(testItem, false, true);
+            ScanByPassModeOnOff(testItem, false, Option.ByPassUse, AxisTypeDW.AxisX);
+            ScanByPassModeOnOff(testItem, false, Option.ByPassUse, AxisTypeDW.AxisY);
+
 
             PassFails[0].Results[(int)SpecItem.FRAX_SineWave].Val = result.NgCountX;
             PassFails[0].Results[(int)SpecItem.FRAY_SineWave].Val = result.NgCountY;
@@ -2761,6 +2778,10 @@ namespace FZ4P
             byte[] u08_dat1 = new byte[1] { 0x00 };
             byte[] u08_dat2 = new byte[1] { 0x00 };
             var _Measurement = new Echo_AMA_Measurement_AKM(DrvIC.Control, DrvIC, AddLog);
+            
+            ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisX);
+            ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisY);
+
 
             AMA_RingingSetting_Params_AKM param = new AMA_RingingSetting_Params_AKM()
             {
@@ -2779,8 +2800,10 @@ namespace FZ4P
                 $" OKCountY[{result.OkCountY.ToString()}]," +
                 $" SettlingTimeX[{result.SettlingTimeX.ToString()}]," +
                 $" SettlingTimeY[{result.SettlingTimeY.ToString()}],");
+            
+            ScanByPassModeOnOff(testItem, false, Option.ByPassUse, AxisTypeDW.AxisX);
+            ScanByPassModeOnOff(testItem, false, Option.ByPassUse, AxisTypeDW.AxisY);
 
-            ScanByPassModeOnOff(testItem, false, true);
             PassFails[0].Results[(int)SpecItem.FRAX_Ringing].Val = result.SettlingTimeX;
             PassFails[0].Results[(int)SpecItem.FRAY_Ringing].Val = result.SettlingTimeY;
             ShowDataResults(ch, (int)SpecItem.FRAX_Ringing, (int)SpecItem.FRAX_Ringing, InspType.Normal, new double[] { });
@@ -3016,7 +3039,10 @@ namespace FZ4P
                 AddLog(ch, $"{TargetCode[i]}\t{checkReadHallX[i].ToString("F2")}\t{checkReadHallY[i].ToString("F2")}");
             }
 
-            STATIC.MCUH503.SetI3CByPassMode(false);
+
+            STATIC.MCUH503.SetI3CByPassMode(false, AxisTypeDW.AxisX);
+            
+
             Wait(500);
             var tmprealX1 = DWDrvIC.LiearCompRead(AxisX);
             var tmprealY1 = DWDrvIC.LiearCompRead(AxisY);
@@ -3027,7 +3053,9 @@ namespace FZ4P
                 AddLog(ch, $"\t{tmprealX1[i].ToString("F2")}\t{tmprealY1[i].ToString("F2")}");
             }
 
-            STATIC.MCUH503.SetI3CByPassMode(true);
+            STATIC.MCUH503.SetI3CByPassMode(true, AxisTypeDW.AxisX);
+            
+
             AddLog(ch, $"ByPass ON");
             Wait(500);
 
@@ -3040,7 +3068,9 @@ namespace FZ4P
                 AddLog(ch, $"\t{tmprealX[i].ToString("F2")}\t{tmprealY[i].ToString("F2")}");
             }
 
-            STATIC.MCUH503.SetI3CByPassMode(false);
+
+            STATIC.MCUH503.SetI3CByPassMode(false, AxisTypeDW.AxisX);
+            
 
             PassFails[ch].Results[(int)SpecItem.OISLCCComp].Val = 0;
             ShowDataResults(ch, (int)SpecItem.OISLCCComp, (int)SpecItem.OISLCCComp, InspType.OKNG, new double[] { });
@@ -3242,7 +3272,10 @@ namespace FZ4P
             byte[] rbuf = new byte[2];
             AddLog(ch, "");
             AddLog(ch, "<<<  OIS Hall Calibration Start  >>>");
+            //STATIC.MCUH503.SetI3CByPassMode(true);
 
+            ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisX);
+            ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisY);
             DrvIC.AFOnOff(0, true);
             DrvIC.AFMove(ch, DrvIC.AF_MIN_CODE);
             AddLog(ch, $"Move AF Best Position : {DrvIC.AF_MIN_CODE}");
@@ -3281,6 +3314,8 @@ namespace FZ4P
                     result = false;
                 }
             }
+            ScanByPassModeOnOff(testItem, false, Option.ByPassUse, AxisTypeDW.AxisX);
+            ScanByPassModeOnOff(testItem, false, Option.ByPassUse, AxisTypeDW.AxisY);
 
             if (result)
             {
