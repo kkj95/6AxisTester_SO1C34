@@ -55,10 +55,12 @@ namespace FZ4P.DriverIc.OISIC.H503s.AKM
             var readWord = _controls.Read2Byte(slaveId, 0xD0, 1);
             return readWord;
         }
-        public override void SetSWReset(bool OnOff)
+        
+        public override void SetSWReset(bool OnOff,Action<int,string> addlog = null)
         {
             int slaveId = 0x4F;
             _controls.WriteByte(slaveId, 0x1E, 1, 0x01);
+            addlog?.Invoke(0, $"H503_AKM SetSWReset OnOff : {OnOff} , slaveId : {slaveId:X2} , WriteByte : 0x1E , 0x01");
         }
         public override byte DriveICConnctChecked()
         {

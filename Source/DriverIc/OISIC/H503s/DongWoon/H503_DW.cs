@@ -51,7 +51,7 @@ namespace FZ4P.DriverIc.OISIC.H503s.DongWoon
             var readWord = _controls.Read2Byte(slaveId, 0x22, 1);
             return readWord;
         }
-        public override void SetSWReset(bool OnOff)
+        public override void SetSWReset(bool OnOff, Action<int, string> addlog = null)
         {
             //H503은 X축 및 Y축 아이디...
             int slaveId = GetAxisTypeID(AxisTypeDW.AxisX);
@@ -59,6 +59,8 @@ namespace FZ4P.DriverIc.OISIC.H503s.DongWoon
                 _controls.WriteByte(slaveId, 0x04, 1, 0x01);
             else
                 _controls.WriteByte(slaveId, 0x04, 1, 0x03);
+
+            addlog?.Invoke(slaveId, $"SetSWReset : {(OnOff ? "On" : "Off")}");
         }
         public override byte DriveICConnctChecked()
         {

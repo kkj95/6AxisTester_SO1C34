@@ -17,7 +17,7 @@ namespace FZ4P.DriverIc.Interfaces
         IOISFunction OIS { get; }
         void SetI3CByPassMode(bool Onoff, AxisTypeDW axis); 
         void SetH503WakeUp();
-        void SetSWReset(bool OnOff);
+        void SetSWReset(bool OnOff, Action<int, string> addlog = null);
 
         short GetI3CCheckBuffer(AxisTypeDW axisTypeDW, int bufferCheckType);
 

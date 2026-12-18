@@ -2754,8 +2754,8 @@ namespace FZ4P
                 Frequency = (Condition.Frequency == 0) ? -1 : Condition.Frequency,
                 Amplitude = (Condition.Amplitude == 0) ? -1 : Condition.Amplitude,
                 Threshold = (Condition.Threshold == 0) ? -1 : Condition.Threshold,
-                Measurement_cycle_count = (Condition.MeasurementCycleCount == 0) ? -1 : Condition.MeasurementCycleCount,
-                Dummy_cycle_count = (Condition.DummyCycleCount == 0) ? -1 : Condition.DummyCycleCount
+                Measurement_cycle_count = (Condition.MeasurementCycleCount == 0) ? 0 : Condition.MeasurementCycleCount,
+                Dummy_cycle_count = (Condition.DummyCycleCount == 0) ? 0 : Condition.DummyCycleCount
             };
 
             var result = _Measurement.SineWaveMeasurement(ch, param);
@@ -2918,7 +2918,7 @@ namespace FZ4P
             DWDrvIC.OISOnOff(ch, true);
             Wait(100);
 
-            STATIC.MCUH503.SetSWReset(false);
+            STATIC.MCUH503.SetSWReset(false,AddLog);
             Wait(100);
 
             DWDrvIC.LiearCompClearWrite((int)AxisTypeDW.AxisX);
@@ -3016,7 +3016,7 @@ namespace FZ4P
             }
             AddLog(ch, $"END");
 
-            STATIC.MCUH503.SetSWReset(false);
+            STATIC.MCUH503.SetSWReset(false, AddLog);
             Wait(100);
             DWDrvIC.OISOnOff(ch, true);
             Wait(100);

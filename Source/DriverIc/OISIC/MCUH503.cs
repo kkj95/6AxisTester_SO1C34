@@ -60,7 +60,7 @@ namespace FZ4P.DriverIc.OISIC
             var readWord = _controls.Read2Byte(slaveId, 0x22, 1);
             return readWord;
         }
-        public virtual void SetSWReset(bool OnOff)
+        public virtual void SetSWReset(bool OnOff, Action <int,string> addlog = null)
         { 
             //H503은 X축 및 Y축 아이디...
             int slaveId = GetAxisTypeID(AxisTypeDW.AxisX);
@@ -68,6 +68,8 @@ namespace FZ4P.DriverIc.OISIC
                 _controls.WriteByte(slaveId, 0x04, 1, 0x01);
             else
                 _controls.WriteByte(slaveId, 0x04, 1, 0x03);
+
+            addlog?.Invoke(0, $"H503_DW SetSWReset OnOff : {OnOff} , slaveId : {slaveId:X2} , WriteByte : 0x04 , {(OnOff ? "0x01" : "0x03")}");
         }
         public virtual byte DriveICConnctChecked()
         {

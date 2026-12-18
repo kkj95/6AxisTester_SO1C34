@@ -357,7 +357,8 @@ namespace FZ4P.DriverIc.OISIC
 
         public double GetCurrent(int axis)
         {
-            throw new NotImplementedException();
+            //throw new NotImplementedException();
+            return 0.0;
         }
 
         public void Set_FRA_I2C_Speed()

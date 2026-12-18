@@ -42,7 +42,7 @@ namespace FZ4P
             byte[] err_list = new byte[1] { 0x00 };
 
             int totalCycles = parmas.Dummy_cycle_count + parmas.Measurement_cycle_count;
-            int cycleMs = parmas.Frequency > 0 ? (int)(1000.0 / parmas.Frequency) : 1000;
+            int cycleMs = parmas.Frequency > 0 ? (int)(1000.0 / parmas.Frequency) * totalCycles : 1000;
             int waitMs = Math.Max(500, totalCycles * cycleMs);
             int slaveIDX = parmas.Target_slave_id_X;
             int slaveIDY = parmas.Target_slave_id_Y;
@@ -56,12 +56,14 @@ namespace FZ4P
 
             bool statusSuccess = false;
 
-            for (int currentCount = 0; currentCount < TEST_LIMIT_CNT; currentCount++)
+            for (int currentCount = 0; currentCount < TEST_LIMIT_CNT; currentCount++)  // TEST_LIMIT_CNT
             {
                 ParamSetExecutor.SetAMA_MODE(ch, AMA_MODE_AKM.SINEWAVE, true);
 
                 AutoModeStart(cycleMs);
                 AutoModeStop(1);
+
+                ResetMode(2);
 
                 ParamSetExecutor.SetAMA_MODE(ch, AMA_MODE_AKM.SINEWAVE, false);
 
@@ -202,6 +204,12 @@ namespace FZ4P
             WriteByte(0xA8, 0x00);
             Thread.Sleep(ms);
         }
+
+        private void ResetMode(int ms)
+        {
+            WriteByte(0xAD, 0x00);
+            Thread.Sleep(ms);
+        }
         private void SetAutoModeRinging(int ms, bool OnOff)
         {
             if (OnOff)
@@ -242,7 +250,7 @@ namespace FZ4P
             tmp[0] = ReadByte(startAddress);
             tmp[1] = ReadByte(startAddress + 1);
 
-            var data = (tmp[0] << 8 | tmp[1]>>4);
+            var data = (tmp[0] << 4 | tmp[1] >> 4);
             _logAction(0, string.Format("[echo_measurement] {2}(REG 0x{1:X4}) = 0x{0:X4}", (ushort)data, (ushort)(startAddress << 8) + (startAddress + 1), "Read Word"));
 
             return (ushort)(data);

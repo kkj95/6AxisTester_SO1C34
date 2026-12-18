@@ -674,7 +674,7 @@ namespace FZ4P
                         DLNgpio[1].Pins[9].Direction = 1;
                         DLNgpio[3].Pins[9].Direction = 1;
                     }
-                    this.HWReset(STATIC.MCUH503)
+                    this.HWReset(STATIC.MCUH503,STATIC.Process.AddLog)
                         .Connected(STATIC.MCUH503);
                 }
                 else

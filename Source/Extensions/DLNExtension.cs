@@ -17,9 +17,9 @@ namespace FZ4P.Extensions
             return dLN;
         }
 
-        public static DLN HWReset(this DLN dLN, MCUH503 mcu503)
+        public static DLN HWReset(this DLN dLN, MCUH503 mcu503, Action<int,string> addlog = null)
         {
-            mcu503.SetSWReset(false);
+            mcu503.SetSWReset(false, addlog);
             Thread.Sleep(500);
             return dLN;
         }
