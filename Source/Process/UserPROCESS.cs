@@ -301,7 +301,7 @@ namespace FZ4P
                 end_freq = Condition.iXChirpFrom_LOW,
             };
 
-            OISPM_AKM(ch, (int)AxisTypeDW.AxisX, fra_setting, ref fra_result);
+            OISPM_AKM(ch, (int)AxisTypeDW.AxisX, fra_setting, ref fra_result, true);
 
             //PassFails[0].Results[(int)SpecItem.FRAX_GainMargin_10Hz].Val = fra_result.freq10HzGain;
             PassFails[0].Results[(int)SpecItem.FRAX_PhaseMarginLow].Val = fra_result.phase_margin;
@@ -320,7 +320,7 @@ namespace FZ4P
                 end_freq = Condition.iYChirpFrom_LOW,
             };
 
-            OISPM_AKM(ch, (int)AxisTypeDW.AxisY, fra_setting, ref fra_result);
+            OISPM_AKM(ch, (int)AxisTypeDW.AxisY, fra_setting, ref fra_result, true);
 
             //PassFails[0].Results[(int)SpecItem.FRAY_GainMargin_10Hz].Val = fra_result.freq10HzGain;
             PassFails[0].Results[(int)SpecItem.FRAY_PhaseMarginLow].Val = fra_result.phase_margin;
@@ -343,7 +343,7 @@ namespace FZ4P
                 end_freq = Condition.iXChirpFrom_GM_Low
             };
 
-            OISGM_AKM(ch, (int)AxisTypeDW.AxisX, fra_setting, ref fra_result);
+            OISGM_AKM(ch, (int)AxisTypeDW.AxisX, fra_setting, ref fra_result, true);
 
             PassFails[0].Results[(int)SpecItem.FRAX_GainMarginLow].Val = Math.Abs(fra_result.gain_margin);
             ShowDataResults(ch, (int)SpecItem.FRAX_GainMarginLow, (int)SpecItem.FRAX_GainMarginLow, InspType.Normal, new double[] { });
@@ -360,7 +360,7 @@ namespace FZ4P
                 end_freq = Condition.iYChirpFrom_GM_Low,
             };
 
-            OISGM_AKM(ch, (int)AxisTypeDW.AxisY, fra_setting, ref fra_result);
+            OISGM_AKM(ch, (int)AxisTypeDW.AxisY, fra_setting, ref fra_result, true);
 
             PassFails[0].Results[(int)SpecItem.FRAY_GainMarginLow].Val = Math.Abs(fra_result.gain_margin);
             ShowDataResults(ch, (int)SpecItem.FRAY_GainMarginLow, (int)SpecItem.FRAY_GainMarginLow, InspType.Normal, new double[] { });
@@ -3167,13 +3167,21 @@ namespace FZ4P
 
         }
 
-        public bool OISGM_AKM(int ch, int axis, sFRA_TestSetting fra_setting, ref sFRA_Margin fra_result)
+        public bool OISGM_AKM(int ch, int axis, sFRA_TestSetting fra_setting, ref sFRA_Margin fra_result, bool low = false)
         {
-            if (axis == (int)AxisTypeDW.AxisX)
-                AddLog(ch, $"Gain Margin Axis X");
+                
+            if (axis == (int)AxisTypeDW.AxisX) 
+            { 
+               if (!low) AddLog(ch, $"Gain Margin Axis X");
+               else if (low) AddLog(ch, $"Low Gain Margin Axis X");
+            }
+
             if (axis == (int)AxisTypeDW.AxisY)
-                AddLog(ch, $"Gain Margin Axis Y");
-            
+            {
+                if (!low) AddLog(ch, $"Gain Margin Axis Y");
+                else if (low) AddLog(ch, $"Low Gain Margin Axis Y");
+            }
+
 
             Echo_FRA_Measurement_AKM measure = new Echo_FRA_Measurement_AKM(DrvIC, DrvIC.Control, AddLog);
             Echo_FRA_Serch serch = new Echo_FRA_Serch(AddLog);
@@ -3203,12 +3211,18 @@ namespace FZ4P
 
             return true;
         }
-        public bool OISPM_AKM(int ch, int axis, sFRA_TestSetting fra_setting, ref sFRA_Margin fra_result)
+        public bool OISPM_AKM(int ch, int axis, sFRA_TestSetting fra_setting, ref sFRA_Margin fra_result, bool low = false)
         {
             if (axis == (int)AxisTypeDW.AxisX)
-                AddLog(ch, $"Phase Margin Axis X");
+            {
+                if (!low) AddLog(ch, $"Phase Margin Axis X");
+                else if (low) AddLog(ch, $"Low Phase Margin Axis X");
+            }
             if (axis == (int)AxisTypeDW.AxisY)
-                AddLog(ch, $"Phase Margin Axis Y");
+            {
+                if (!low) AddLog(ch, $"Phase Margin Axis Y");
+                else if (low) AddLog(ch, $"Low Phase Margin Axis Y");
+            }
 
             Echo_FRA_Measurement_AKM measure = new Echo_FRA_Measurement_AKM(DrvIC, DrvIC.Control, AddLog);
             Echo_FRA_Serch serch = new Echo_FRA_Serch(AddLog);
