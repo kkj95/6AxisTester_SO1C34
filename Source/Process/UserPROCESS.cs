@@ -3291,8 +3291,12 @@ namespace FZ4P
             ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisX);
             ScanByPassModeOnOff(testItem, true, Option.ByPassUse, AxisTypeDW.AxisY);
             DrvIC.AFOnOff(0, true);
-            DrvIC.AFMove(ch, DrvIC.AF_MIN_CODE);
-            AddLog(ch, $"Move AF Best Position : {DrvIC.AF_MIN_CODE}");
+            //DrvIC.AFMove(ch, DrvIC.AF_MIN_CODE);
+            DrvIC.AFMove(ch, DrvIC.AF_MID_CODE);
+
+            //AddLog(ch, $"Move AF Best Position : {DrvIC.AF_MIN_CODE}");
+            AddLog(ch, $"Move AF Best Position : {DrvIC.AF_MID_CODE}");
+
 
             AddLog(ch, $"Auto calibration");
             for (int i = 0; i < 2; i++)
@@ -3394,15 +3398,22 @@ namespace FZ4P
             float RefData = 0;
             byte[] ucResultCoef = new byte[3];
             int temp_table = Condition.OISLincompCodeMargin, step = 128;
-            step = (4096 - 2 * Condition.OISLincompCodeMargin) / Condition.OISLincompStep;
+            //step = (4096 - 2 * Condition.OISLincompCodeMargin) / Condition.OISLincompStep;
+            step = (8192 - 2 * Condition.OISLincompCodeMargin) / Condition.OISLincompStep;
+
 
             LEDs_All_On(0, true);
 
             //리셋부분 확인 필요.
             OIS_LinearityComp_Reset(ch, axis);
             DrvIC.AFOnOff(ch, true);
-            DrvIC.AFMove(ch, BestAFPos); Thread.Sleep(50);
-            AddLog(ch, $"Best AF for linear_comp : {BestAFPos}");
+            //DrvIC.AFMove(ch, BestAFPos); Thread.Sleep(50);
+            DrvIC.AFMove(ch, DrvIC.AF_MID_CODE); Thread.Sleep(50);
+
+            //AddLog(ch, $"Best AF for linear_comp : {BestAFPos}");
+            AddLog(ch, $"Mid Code AF for linear_comp : {DrvIC.AF_MID_CODE}");
+            //AddLog(ch, $"OIS Mid Code  : {DrvIC.OIS_MID_CODE}");
+
 
             DrvIC.OISOnOff(ch, true);
             DrvIC.OISMove(ch, OISCenter, OISCenter);
@@ -3415,7 +3426,9 @@ namespace FZ4P
 
             for (int i = 0; i < Condition.OISLincompStep + 1; i++)
             {
-                if (temp_table > DrvIC.OIS_MID_CODE) temp_table = DrvIC.OIS_MID_CODE;
+                //if (temp_table > DrvIC.OIS_MID_CODE) temp_table = DrvIC.OIS_MID_CODE;
+                if (temp_table > DrvIC.OIS_MAX_CODE) temp_table = DrvIC.OIS_MAX_CODE;
+
                 dbTargetPosi[i] = temp_table;
 
                 if (axis == 0) DrvIC.OISMove(ch, (int)dbTargetPosi[i], OISCenter);

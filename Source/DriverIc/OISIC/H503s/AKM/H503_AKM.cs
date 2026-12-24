@@ -53,6 +53,7 @@ namespace FZ4P.DriverIc.OISIC.H503s.AKM
         {
             int slaveId = GetAxisTypeID(axisTypeDW);
             var readWord = _controls.Read2Byte(slaveId, 0xD0, 1);
+
             return readWord;
         }
         

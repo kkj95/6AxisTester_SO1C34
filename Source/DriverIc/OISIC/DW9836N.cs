@@ -514,6 +514,9 @@ namespace FZ4P.DriverIc.OISIC
         }
 
 
+
+
+
         //public void SetI3CByPaaMode(bool Onoff)
         //{
         //    int slaveId = GetAxisTypeID(AxisTypeDW.AxisY);
