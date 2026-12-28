@@ -3311,7 +3311,16 @@ namespace FZ4P
                 if (i == 0)  AddLog(ch, $"Before OIS Cal X -> {calData[0].ToString("X3")}, {calData[1].ToString("X3")} OK");
                 else AddLog(ch, $"Before OIS Cal Y -> {calData[0].ToString("X3")}, {calData[1].ToString("X3")} OK");
 
-                DrvIC.Control.WriteByte(slaveAddr, 0x02, 1, 0x01);
+                //DrvIC.Control.WriteByte(slaveAddr, 0x02, 1, 0x01);
+
+                DrvIC.Control.WriteByte(slaveAddr, 0x02, 1, 0x09); Process.Wait(150);
+
+                DrvIC.Control.WriteByte(slaveAddr, 0x02, 1, 0x8A);
+
+                var test1 = DrvIC.Control.ReadByte(slaveAddr, 0x04, 1);
+
+                var test2 = DrvIC.Control.ReadByte(slaveAddr, 0x06, 1);
+
                 Thread.Sleep(300);
 
                 calData = new int[2];
