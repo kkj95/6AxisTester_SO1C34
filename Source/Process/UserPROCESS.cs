@@ -3313,13 +3313,18 @@ namespace FZ4P
 
                 //DrvIC.Control.WriteByte(slaveAddr, 0x02, 1, 0x01);
 
-                DrvIC.Control.WriteByte(slaveAddr, 0x02, 1, 0x09); Process.Wait(150);
+                DrvIC.Control.WriteByte(slaveAddr, 0x02, 1, 0x09); Thread.Sleep(150);
+                AddLog(ch, $"Write Address 0x02 : {0x09}");
 
                 DrvIC.Control.WriteByte(slaveAddr, 0x02, 1, 0x8A);
+                AddLog(ch, $"Write Address 0x02 : {0x8A}");
 
-                var test1 = DrvIC.Control.ReadByte(slaveAddr, 0x04, 1);
+                var Read1 = DrvIC.Control.ReadByte(slaveAddr, 0x04, 1);
 
-                var test2 = DrvIC.Control.ReadByte(slaveAddr, 0x06, 1);
+                var Read2 = DrvIC.Control.ReadByte(slaveAddr, 0x06, 1);
+
+                AddLog(ch, $"Read Address 0x04 : {Read1}, Read Address 0x06 : {Read2}");
+
 
                 Thread.Sleep(300);
 
