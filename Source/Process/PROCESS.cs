@@ -1562,6 +1562,11 @@ namespace FZ4P
                                     }
 
                                 }
+
+                                var Version = STATIC.MCUH503.GetVersionChecked(AxisTypeDW.AxisX).ToString("X4");
+
+                                if (Option.OISTYPE_AKM) AddLog(ch, $"AKM FW Version : {Version}");
+
                                 WriteResult(port);
                                 SaveLogData();
                                 SetFailList(ch);
@@ -1594,6 +1599,11 @@ namespace FZ4P
                                         }
 
                                     }
+
+                                    var Version = STATIC.MCUH503.GetVersionChecked(AxisTypeDW.AxisX).ToString("X4");
+
+                                    if (Option.OISTYPE_AKM) AddLog(ch, $"AKM FW Version : {Version}");
+
                                     WriteResult(port);
                                     SaveLogData();
                                     SetFailList(ch);
@@ -1634,6 +1644,10 @@ namespace FZ4P
                                 }
 
                             }
+                            var Version = STATIC.MCUH503.GetVersionChecked(AxisTypeDW.AxisX).ToString("X4");
+
+                            if (Option.OISTYPE_AKM) AddLog(ch, $"AKM FW Version : {Version}");
+
                             WriteResult(port);
                             SaveLogData();
                             SetFailList(ch);
@@ -1644,9 +1658,6 @@ namespace FZ4P
 
                     DWDrvIC.Set_init();
                     AddLog(ch, "init 완료.");
-                    var Version = STATIC.MCUH503.GetVersionChecked(AxisTypeDW.AxisX).ToString("X4");
-
-                    if (Option.OISTYPE_AKM) AddLog(ch, $"AKM FW Version : {Version}");
 
                 }
                 catch
