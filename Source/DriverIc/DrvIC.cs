@@ -36,6 +36,8 @@ namespace FZ4P
         public int OIS_MAX_CODE { get; set; }
         public int OISX_Addr { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public int OISY_Addr { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public int OISMCU_Addr { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
 
         public DrvIC()
         {

@@ -15,6 +15,8 @@ namespace FZ4P.DriverIc.OISIC
 
         public int OISX_Addr { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public int OISY_Addr { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public int OISMCU_Addr { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
 
         public readonly AK73XX _ak73xx;
 

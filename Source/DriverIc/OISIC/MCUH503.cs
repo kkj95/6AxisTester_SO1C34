@@ -95,6 +95,9 @@ namespace FZ4P.DriverIc.OISIC
                 case AxisTypeDW.AxisY:
                     SlaveID = OIS.OISY_Addr;
                     break;
+                case AxisTypeDW.MCU:
+                    SlaveID = OIS.OISMCU_Addr;
+                    break;
                 default:
                     throw new Exception("Type Not Difined Error");
             }

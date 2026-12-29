@@ -203,6 +203,7 @@
     <Compile Include="Process\EchoBoard\FRA\01.Commons\Echo_FRA_Measurement_AKM.cs" />
     <Compile Include="Process\EchoBoard\FRA\01.Commons\Echo_FRA_Serch.cs" />
     <Compile Include="Process\LinCompGuide\LinCompCoefAKM.cs" />
+    <Compile Include="Process\LinCompGuide\LinCompCoefAKM_Ver240530.cs" />
     <Compile Include="Process\NVM\00.Types\TypeDef.cs" />
     <Compile Include="Process\NVM\01.Commons\ReadWirteNVM.cs" />
     <Compile Include="Process\OISLinCompCoef.cs" />

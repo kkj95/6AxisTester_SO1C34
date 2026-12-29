@@ -3365,8 +3365,8 @@ namespace FZ4P
         {
             bool resX = false;
             bool resY = false;
-            if (m_ChannelOn[ch]) resX = OISLinComp(ch, 0);
-            if (m_ChannelOn[ch]) resY = OISLinComp(ch, 1);
+            if (m_ChannelOn[ch]) resX = OISLinComp_New(ch, 0);
+            if (m_ChannelOn[ch]) resY = OISLinComp_New(ch, 1);
             if (!resX || !resY)
             {
                 PassFails[ch].Results[(int)SpecItem.OISLCCComp].Val = 10;
@@ -3394,6 +3394,170 @@ namespace FZ4P
         //}
         public int BestAFPos = 731;
         public int OISCenter = 4096;
+
+        private bool OISLinComp_New(int ch, int axis)
+        {
+            AddLog(ch, $"<<<  OIS Linearity comp. {(axis == 0 ? "X" : "Y")} Axis Start  >>>");
+
+            int addr = axis == 0 ? DrvIC.OISX_Addr : DrvIC.OISY_Addr;
+            string AxisName = axis == 0 ? "X" : "Y";
+            float[] dbTargetPosi = new float[Condition.OISLincompStep + 1];
+            float[] dbLensPosi = new float[Condition.OISLincompStep + 1];
+            int[] dbHalldata = new int[Condition.OISLincompStep + 1];
+            int pVt = 0;
+            int nVt = 0;
+            int ignInf = 0;
+            int ignMac = 0;
+            int numLinCompData = 0;
+            float RefData = 0;
+            int[] linCoef = new int[13];
+            int temp_table = Condition.OISLincompCodeMargin, step = 128;
+            //step = (4096 - 2 * Condition.OISLincompCodeMargin) / Condition.OISLincompStep;
+            step = (8192 - 2 * Condition.OISLincompCodeMargin) / Condition.OISLincompStep;
+
+            LEDs_All_On(0, true);
+
+            // MCU 사용 가동
+            DrvIC.OISOnOff_MCU(ch, true);
+            Thread.Sleep(10);
+
+            //리셋부분 확인 필요.
+            OIS_LinearityComp_Reset_New(ch, axis);
+            DrvIC.AFOnOff(ch, true);
+
+            //DrvIC.AFMove(ch, BestAFPos); Thread.Sleep(50);
+            DrvIC.AFMove(ch, DrvIC.AF_MID_CODE); Thread.Sleep(50);
+
+            //AddLog(ch, $"Best AF for linear_comp : {BestAFPos}");
+            AddLog(ch, $"Mid Code AF for linear_comp : {DrvIC.AF_MID_CODE}");
+            //AddLog(ch, $"OIS Mid Code  : {DrvIC.OIS_MID_CODE}");
+
+
+
+            // X,Y축 Center 이동 
+            DrvIC.OISMove_MCU(ch, OISCenter, OISCenter);
+            Wait(50);
+
+            FindResult tmpres = new FindResult();
+
+            AddLog(ch, $"Target\tDisplacement\tReadHall");
+            AddLog(ch, "---------------------------------");
+
+            for (int i = 0; i < Condition.OISLincompStep + 1; i++)
+            {
+                //if (temp_table > DrvIC.OIS_MID_CODE) temp_table = DrvIC.OIS_MID_CODE;
+                if (temp_table > DrvIC.OIS_MAX_CODE) temp_table = DrvIC.OIS_MAX_CODE;
+
+                dbTargetPosi[i] = temp_table;
+
+                if (axis == 0) DrvIC.OISMove_MCU(ch, (int)dbTargetPosi[i], OISCenter);
+                else if (axis == 1) DrvIC.OISMove_MCU(ch, OISCenter, (int)dbTargetPosi[i]);
+                if (i == 0) Wait(100);
+                else Wait(30);
+                Wait(20);
+                dbHalldata[i] = DrvIC.ReadOISHall_New(ch, axis, 0);
+                tmpres = Measure();
+                if (axis == 0)
+                {
+                    if (i != 0) dbLensPosi[i] = (float)(tmpres.cx[0] - RefData);
+                    else { dbLensPosi[i] = 0; RefData = (float)tmpres.cx[0]; }
+                }
+                else
+                {
+                    if (i != 0) dbLensPosi[i] = (float)(tmpres.cy[0] - RefData);
+                    else { dbLensPosi[i] = 0; RefData = (float)tmpres.cy[0]; }
+                }
+                temp_table += step;
+                AddLog(ch, $"{dbTargetPosi[i]}\t{dbLensPosi[i].ToString("F2")}\t{dbHalldata[i]}");
+                if (i > 1 && dbHalldata[i] <= dbHalldata[i - 1])
+                {
+                    AddLog(ch, "OIS Linearity comp. error.");
+                    return false;
+                }
+            }
+            AddLog(ch, "---------------------------------");
+
+            LinCompCoefAKM_Ver240530 coef = new LinCompCoefAKM_Ver240530();
+
+            numLinCompData = dbTargetPosi.Length;
+            float Error = 0;
+
+            coef.LinCompMain(dbTargetPosi, dbLensPosi, numLinCompData,pVt, nVt, ignInf, ignMac, linCoef, ref Error);
+            if (Error != 0)
+            {
+                AddLog(ch, $"Linearity Comp Fail");
+                return false;
+            }
+
+            //double dbMaxError = 0;
+
+            //// Function of checking linearity compensation coefficient.
+            //var shErrorTarget = coef.Check_LinComp_Coef(dbTargetPosi, dbLensPosi, ucResultCoef, ref dbMaxError);
+            AddLog(ch, $"linCoef[0] = 0x{linCoef[0].ToString("X2")},linCoef[1] = 0x{linCoef[1].ToString("X2")},linCoef[2] = 0x{linCoef[2].ToString("X2")}," +
+                $"linCoef[3] = 0x{linCoef[3].ToString("X2")},linCoef[4] = 0x{linCoef[4].ToString("X2")},linCoef[5] = 0x{linCoef[5].ToString("X2")}," +
+                $"linCoef[6] = 0x{linCoef[6].ToString("X2")},linCoef[7] = 0x{linCoef[7].ToString("X2")},linCoef[8] = 0x{linCoef[8].ToString("X2")}," +
+                $"linCoef[9] = 0x{linCoef[9].ToString("X2")},linCoef[10] = 0x{linCoef[10].ToString("X2")},linCoef[11] = 0x{linCoef[11].ToString("X2")}," +
+                $"linCoef[12] = 0x{linCoef[12].ToString("X2")}");
+
+            //for (int i = 0; i < linCoef.Length; i++)
+            //{
+            //    if (linCoef[i] < 0 || linCoef[i] > 255)
+            //    {
+            //        AddLog(ch, $"LinComp Overflow : Addr=0x{0x2A + i:X2}, Value={linCoef[i]}");
+            //        return false;
+            //    }
+            //}
+
+            byte[] byteLinCoef = Array.ConvertAll(linCoef, x => (byte)x);
+            //byte[] byteLinCoef 
+            //try
+            //{
+            //    byteLinCoef = Array.ConvertAll(linCoef, x => checked((byte)x));
+            //}
+            //catch(OverflowException)
+            //{
+            //    AddLog(ch, "OIS Linearity comp. Overflow error.");
+            //    return false;
+            //}
+
+            List<byte> compLimp = new List<byte>();
+            compLimp.AddRange(byteLinCoef);
+            var TypeCollection = compLimp.Select(element => (int)element).ToList();
+            DrvIC.LiearCompWrite_New(axis, TypeCollection);
+
+            // Linear Compensation Read & Compare
+            int[] readCompValue = new int[TypeCollection.Count];
+
+            bool result = DrvIC.LiearCompRead_New(ch, axis, TypeCollection, ref readCompValue);
+
+            AddLog(ch, $"readCompValue[0] = 0x{readCompValue[0].ToString("X2")},readCompValue[1] = 0x{readCompValue[1].ToString("X2")},readCompValue[2] = 0x{readCompValue[2].ToString("X2")}," +
+                        $"readCompValue[3] = 0x{readCompValue[3].ToString("X2")},readCompValue[4] = 0x{readCompValue[4].ToString("X2")},readCompValue[5] = 0x{readCompValue[5].ToString("X2")}," +
+                        $"readCompValue[6] = 0x{readCompValue[6].ToString("X2")},readCompValue[7] = 0x{readCompValue[7].ToString("X2")},readCompValue[8] = 0x{readCompValue[8].ToString("X2")}," +
+                        $"readCompValue[9] = 0x{readCompValue[9].ToString("X2")},readCompValue[10] = 0x{readCompValue[10].ToString("X2")},readCompValue[11] = 0x{readCompValue[11].ToString("X2")}," +
+                        $"readCompValue[12] = 0x{readCompValue[12].ToString("X2")}");
+            
+            if(!result)
+            {
+                AddLog(ch, "OIS Linearity comp. Write & Read UnMatch.");
+                return false;
+            }
+
+            // Store
+            if (!DrvIC.Store(ch, axis))
+            {
+                AddLog(ch, "OIS Linearity comp. STOMEM Timeout.");
+                return false;
+            }
+            Thread.Sleep(150);
+
+            // MCU 사용 안함
+            DrvIC.OISOnOff_MCU(ch, false);
+
+            LEDs_All_On(0, false);
+            AddLog(ch, $"<<<  OIS Linearity comp. {(axis == 0 ? "X" : "Y")} Axis End  >>>");
+            return true;
+        }
+
         /// <summary>
         /// AKM 전용...
         /// </summary>
@@ -3496,6 +3660,23 @@ namespace FZ4P
             AddLog(ch, $"<<<  OIS Linearity comp. {(axis == 0 ? "X" :"Y")} Axis End  >>>");
             return true;
         }
+
+        private void OIS_LinearityComp_Reset_New(int ch, int Axis)
+        {
+            if (Axis == 0)
+                AddLog(ch, "X Linearity Comp Reset");
+            else
+                AddLog(ch, "Y Linearity Comp Reset");
+
+            List<int> ResetCompValue = new List<int>(new int[13]);
+
+            for (int i = 0; i < 13; i++)
+            {
+                ResetCompValue[i] = 0;
+            }
+            DrvIC.LiearCompWrite_New(Axis, ResetCompValue);
+        }
+
         private void OIS_LinearityComp_Reset(int ch, int Axis)
         {
             if (Axis == 0)

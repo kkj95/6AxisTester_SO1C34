@@ -151,10 +151,135 @@ namespace FZ4P.DriverIc.OISIC
 
         public int OISX_Addr { get; set; } = 0x0E;
         public int OISY_Addr { get; set; } = 0x4E;
+        public int OISMCU_Addr { get; set; } = 0x4F;  // 0x9E 
+
 
         public int OIS_MIN_CODE { get; set; } = 0;
         public int OIS_MID_CODE { get; set; } = 4095;
         public int OIS_MAX_CODE { get; set; } = 8191;
+
+        public void LiearCompWrite_New(int axis, List<int> CompValue)
+        {
+            var SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+            //var SlaveID = (byte)(GetAxisTypeID((AxisTypeDW)axis) << 1);
+
+            //var mcu = (GetAxisTypeID(AxisTypeDW.MCU);
+
+
+            // 축 선택
+            _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)SlaveID);
+
+            CompValue.ForEach((value, index) =>
+            {
+                // Write할 Driver IC Register 지정
+                _controls.WriteByte(OISMCU_Addr, 0x81, 1,
+                    (byte)((int)RegisterMap7326.START_LINEARCOMP_REIGSTER_MCU + index));
+
+                // Write할 Data 지정
+                _controls.WriteByte(OISMCU_Addr, 0x82, 1, (byte)value);
+                _controls.WriteByte(OISMCU_Addr, 0x83, 1, 0x00);
+
+                // 1 Byte Write 명령 실행
+                _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x01);
+
+                // Write 완료 대기
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+
+                while (_controls.ReadByte(OISMCU_Addr, 0x84, 1) != 0x00)
+                {
+                    if (sw.ElapsedMilliseconds >= 100)
+                    {
+                        throw new TimeoutException("MCU LinComp Write Timeout");
+                    }
+
+                    Thread.Sleep(1);
+                }
+            });
+        }
+
+        public bool LiearCompRead_New(int ch, int axis, List<int> CompValue, ref int[] readCompvalue)
+        {
+            bool bResult = true;
+
+            var SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+            var mcu = GetAxisTypeID(AxisTypeDW.MCU);
+
+            readCompvalue = new int[CompValue.Count];
+
+            for (int i = 0; i < CompValue.Count; i++)
+            {
+                int addr = (int)RegisterMap7326.START_LINEARCOMP_REIGSTER + i;
+
+                // 축 선택
+                _controls.WriteByte(mcu, 0x80, 1, (byte)SlaveID);
+
+                // 읽을 Register 지정
+                _controls.WriteByte(mcu, 0x81, 1, (byte)addr);
+
+                _controls.WriteByte(mcu, 0x82, 1, 0x00);
+                _controls.WriteByte(mcu, 0x83, 1, 0x00);
+
+                // 1 Byte Read 명령 실행
+                _controls.WriteByte(mcu, 0x84, 1, 0x10);
+
+                // Read 완료 대기
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+
+                while (_controls.ReadByte(mcu, 0x84, 1) != 0x00)
+                {
+                    if (sw.ElapsedMilliseconds >= 100)
+                        return false;
+
+                    Thread.Sleep(1);
+                }
+
+                // Data 읽기
+                readCompvalue[i] = _controls.ReadByte(mcu, 0x85, 1);
+
+                // Write Data와 Read Data 비교
+                if (CompValue[i] != readCompvalue[i])
+                {
+                    bResult = false;
+                }
+            }
+
+            return bResult;
+        }
+
+        public bool Store(int ch, int axis)
+        {
+            var SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+            
+
+            // 축 선택
+            _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)SlaveID);
+
+            // STOMEM Register 지정
+            _controls.WriteByte(OISMCU_Addr, 0x81, 1, 0x03);
+
+            // STOMEM Data 지정
+            _controls.WriteByte(OISMCU_Addr, 0x82, 1, 0x04);
+            _controls.WriteByte(OISMCU_Addr, 0x83, 1, 0x00);
+
+            // 1 Byte Write 실행
+            _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x01);
+
+            // MCU 명령 완료 대기
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+
+            while (_controls.ReadByte(OISMCU_Addr, 0x84, 1) != 0x00)
+            {
+                if (sw.ElapsedMilliseconds >= 100)
+                    return false;
+
+                Thread.Sleep(1);
+            }
+
+            // EEPROM 저장 대기 (업체 지정)
+            Thread.Sleep(150);
+
+            return true;
+        }
 
         public void LiearCompWrite(int axis, List<int> CompValue)
         {
@@ -193,6 +318,47 @@ namespace FZ4P.DriverIc.OISIC
             _controls.WriteByte( OISY_Addr, (int)RegisterMap7326.Target1, 1, (byte)targetBufferY2);
         }
 
+        public void OISMove_MCU(int ch, int Xcode, int Ycode)
+        {
+            var moveX = Xcode << 3;
+            var moveY = Ycode << 3;
+
+            var targetBufferX1 = (moveX >> 8) & 0xFF;
+            var targetBufferX2 = (moveX) & 0xFF;
+
+            var targetBufferY1 = (moveY >> 8) & 0xFF;
+            var targetBufferY2 = (moveY) & 0xFF;
+
+            _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)OISX_Addr);  // MCU X축 선택
+
+            if ((byte)OISX_Addr != _controls.ReadByte(OISMCU_Addr, 0x80, 1))  // 디버깅용 끝나면 지울것
+            {
+                return;
+            }
+
+            _controls.WriteByte(OISMCU_Addr, 0x81, 1, (int)RegisterMap7326.Target);  // MCU 레지스트 지정
+
+            _controls.WriteByte(OISMCU_Addr, 0x82, 1, (byte)targetBufferX1);  // 구동
+            _controls.WriteByte(OISMCU_Addr, 0x83, 1, (byte)targetBufferX2);  // 구동
+
+            _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x02);  // 실행
+
+            _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)OISY_Addr);  // MCU Y축 선택
+
+            if ((byte)OISY_Addr != _controls.ReadByte(OISMCU_Addr, 0x80, 1))  // 디버깅용 끝나면 지울것
+            {
+                return;
+            }
+
+            _controls.WriteByte(OISMCU_Addr, 0x81, 1, (int)RegisterMap7326.Target);  // MCU 레지스트 지정
+
+            _controls.WriteByte(OISMCU_Addr, 0x82, 1, (byte)targetBufferX1);  // 구동
+            _controls.WriteByte(OISMCU_Addr, 0x83, 1, (byte)targetBufferX2);  // 구동
+
+            _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x02);  // 실행
+
+        }
+
         public void OISMoveOL(int ch, int axis, int code)
         {
             throw new NotImplementedException();
@@ -214,6 +380,19 @@ namespace FZ4P.DriverIc.OISIC
             }
         }
 
+        public void OISOnOff_MCU(int ch, bool isOn)
+        {
+            
+            if (isOn)
+            {
+                _controls.WriteByte(OISMCU_Addr, 0x00, 1, 0x3D);
+            }
+            else
+            {
+                _controls.WriteByte(OISMCU_Addr, 0x1E, 1, 0x01);
+            }
+        }
+
         public void OISReset(int ch, int axis, bool OnOff)
         {
             throw new NotImplementedException();
@@ -228,6 +407,28 @@ namespace FZ4P.DriverIc.OISIC
         {
             throw new NotImplementedException();
         }
+        public short ReadOISHall_New(int ch, int axis, int mode)
+        {
+            short ReadData = 0x0000;
+
+            int SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+            
+            _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)SlaveID);  // 축 선택
+
+            _controls.WriteByte(OISMCU_Addr, 0x81, 1, (byte)RegisterMap7326.POSITION_READ_LOW);  // 읽을 레지스트리 지정
+
+            _controls.WriteByte(OISMCU_Addr, (byte)RegisterMap7326.POSITION_READ_LOW, 1, 0x20);  // 해당 레지스트리 읽기 실행
+
+            var Low = _controls.ReadByte(OISMCU_Addr, 0x85, 1);
+            var High = _controls.ReadByte(OISMCU_Addr, 0x86, 1);
+
+            var Wrod = (High << 8) | Low;
+
+            ReadData = (short)(Wrod >> 3);
+
+            return (short)ReadData;
+        }
+
         public short ReadOISHall(int ch, int axis, int mode)
         {
             short ReadData = 0x0000;
@@ -386,6 +587,9 @@ namespace FZ4P.DriverIc.OISIC
                     break;
                 case AxisTypeDW.AxisZ:
                     SlaveID = AF_Addr;
+                    break;
+                case AxisTypeDW.MCU:
+                    SlaveID = OISMCU_Addr;
                     break;
                 default:
                     throw new Exception("Type Not Difined Error");

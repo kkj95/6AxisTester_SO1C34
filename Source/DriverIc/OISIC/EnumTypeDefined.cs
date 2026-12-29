@@ -21,6 +21,8 @@ namespace FZ4P.DriverIc.OISIC
         AxisX = 0,
         AxisY = 1,
         AxisZ = 2,
+        MCU = 3,
+
     }
 
     public enum RegisterMap7326
@@ -35,10 +37,13 @@ namespace FZ4P.DriverIc.OISIC
         POSITION_READ_LOW = 0x84,           //ReadHall??
         POSITION_READ_HIGH = 0x85,          //ReadHall??
 
+        START_LINEARCOMP_REIGSTER_MCU = 0x2A,   // Linear Compensation 시작 레지스터
         START_LINEARCOMP_REIGSTER = 0x2C,   // Linear Compensation 시작 레지스터
 
         PT_REGISTER = 0xAE,             // 동운의 PT와 같은 세팅 모드로 들어가는 모드
         PID_Param_Load = 0xD3,          // PID Parameter Load
+
+        //MCU = 0x9E,
     }
 
     public enum RegisterMapDW9836N

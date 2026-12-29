@@ -28,6 +28,8 @@ namespace FZ4P.DriverIc.OISIC
         public int FRA_Addr { get; set; } = 0x12;
         public int OISX_Addr { get; set; } = 0x0E;
         public int OISY_Addr { get; set; } = 0x4E;
+        public int OISMCU_Addr { get; set; } = 0x4F;  // 0x9E 
+
         public int OIS_MIN_CODE { get; set; } = 0;
         public int OIS_MID_CODE { get; set; } = 8192;
         public int OIS_MAX_CODE { get; set; } = 16384;
@@ -297,6 +299,9 @@ namespace FZ4P.DriverIc.OISIC
                     break;
                 case AxisTypeDW.AxisZ:
                     SlaveID = FRA_Addr;
+                    break;
+                case AxisTypeDW.MCU:
+                    SlaveID = OISMCU_Addr;
                     break;
                 default:
                     throw new Exception("Type Not Difined Error");
