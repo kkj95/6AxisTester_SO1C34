@@ -165,6 +165,11 @@ namespace FZ4P.DriverIc.OISIC
 
             //var mcu = (GetAxisTypeID(AxisTypeDW.MCU);
 
+            // Setting Mode ON
+            _controls.WriteByte(OISMCU_Addr, 0x81, 1, 0xAE);
+            _controls.WriteByte(OISMCU_Addr, 0x82, 1, 0x3B);
+            _controls.WriteByte(OISMCU_Addr, 0x83, 1, 0x00);
+            _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x01);
 
             // 축 선택
             _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)SlaveID);
@@ -343,6 +348,18 @@ namespace FZ4P.DriverIc.OISIC
 
             _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x02);  // 실행
 
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+
+            while (_controls.ReadByte(OISMCU_Addr, 0x84, 1) != 0x00)
+            {
+                if (sw.ElapsedMilliseconds >= 100)
+                {
+                    throw new TimeoutException("MCU OIS Move Timeout");
+                }
+
+                Thread.Sleep(1);
+            }
+
             _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)OISY_Addr);  // MCU Y축 선택
 
             if ((byte)OISY_Addr != _controls.ReadByte(OISMCU_Addr, 0x80, 1))  // 디버깅용 끝나면 지울것
@@ -352,10 +369,22 @@ namespace FZ4P.DriverIc.OISIC
 
             _controls.WriteByte(OISMCU_Addr, 0x81, 1, (int)RegisterMap7326.Target);  // MCU 레지스트 지정
 
-            _controls.WriteByte(OISMCU_Addr, 0x82, 1, (byte)targetBufferX1);  // 구동
-            _controls.WriteByte(OISMCU_Addr, 0x83, 1, (byte)targetBufferX2);  // 구동
+            _controls.WriteByte(OISMCU_Addr, 0x82, 1, (byte)targetBufferY1);  // 구동
+            _controls.WriteByte(OISMCU_Addr, 0x83, 1, (byte)targetBufferY2);  // 구동
 
             _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x02);  // 실행
+
+            sw = System.Diagnostics.Stopwatch.StartNew();
+
+            while (_controls.ReadByte(OISMCU_Addr, 0x84, 1) != 0x00)
+            {
+                if (sw.ElapsedMilliseconds >= 100)
+                {
+                    throw new TimeoutException("MCU OIS Move Timeout");
+                }
+
+                Thread.Sleep(1);
+            }
 
         }
 

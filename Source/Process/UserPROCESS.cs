@@ -3421,8 +3421,34 @@ namespace FZ4P
             DrvIC.OISOnOff_MCU(ch, true);
             Thread.Sleep(10);
 
-            //리셋부분 확인 필요.
+            // 리셋전 기존값 읽기
+            int[] readCompValue = new int[linCoef.Length];
+            List<int> ReadDummy = new List<int>();
+            ReadDummy.AddRange(readCompValue);
+            DrvIC.LiearCompRead_New(ch, axis, ReadDummy, ref readCompValue);
+
+            AddLog(ch, $"Linearity Reset Before Log" +
+            $"readCompValue[0] = 0x{readCompValue[0].ToString("X2")},readCompValue[1] = 0x{readCompValue[1].ToString("X2")},readCompValue[2] = 0x{readCompValue[2].ToString("X2")}," +
+            $"readCompValue[3] = 0x{readCompValue[3].ToString("X2")},readCompValue[4] = 0x{readCompValue[4].ToString("X2")},readCompValue[5] = 0x{readCompValue[5].ToString("X2")}," +
+            $"readCompValue[6] = 0x{readCompValue[6].ToString("X2")},readCompValue[7] = 0x{readCompValue[7].ToString("X2")},readCompValue[8] = 0x{readCompValue[8].ToString("X2")}," +
+            $"readCompValue[9] = 0x{readCompValue[9].ToString("X2")},readCompValue[10] = 0x{readCompValue[10].ToString("X2")},readCompValue[11] = 0x{readCompValue[11].ToString("X2")}," +
+            $"readCompValue[12] = 0x{readCompValue[12].ToString("X2")}");
+
+            //기존 선형보상값 리셋 :: 확인 필요.
             OIS_LinearityComp_Reset_New(ch, axis);
+
+            readCompValue = new int[linCoef.Length];
+            ReadDummy = new List<int>();
+            ReadDummy.AddRange(readCompValue);
+            DrvIC.LiearCompRead_New(ch, axis, ReadDummy, ref readCompValue);
+
+            AddLog(ch, $"Linearity Reset After Log" +
+            $"readCompValue[0] = 0x{readCompValue[0].ToString("X2")},readCompValue[1] = 0x{readCompValue[1].ToString("X2")},readCompValue[2] = 0x{readCompValue[2].ToString("X2")}," +
+            $"readCompValue[3] = 0x{readCompValue[3].ToString("X2")},readCompValue[4] = 0x{readCompValue[4].ToString("X2")},readCompValue[5] = 0x{readCompValue[5].ToString("X2")}," +
+            $"readCompValue[6] = 0x{readCompValue[6].ToString("X2")},readCompValue[7] = 0x{readCompValue[7].ToString("X2")},readCompValue[8] = 0x{readCompValue[8].ToString("X2")}," +
+            $"readCompValue[9] = 0x{readCompValue[9].ToString("X2")},readCompValue[10] = 0x{readCompValue[10].ToString("X2")},readCompValue[11] = 0x{readCompValue[11].ToString("X2")}," +
+            $"readCompValue[12] = 0x{readCompValue[12].ToString("X2")}");
+
             DrvIC.AFOnOff(ch, true);
 
             //DrvIC.AFMove(ch, BestAFPos); Thread.Sleep(50);
@@ -3493,7 +3519,8 @@ namespace FZ4P
 
             //// Function of checking linearity compensation coefficient.
             //var shErrorTarget = coef.Check_LinComp_Coef(dbTargetPosi, dbLensPosi, ucResultCoef, ref dbMaxError);
-            AddLog(ch, $"linCoef[0] = 0x{linCoef[0].ToString("X2")},linCoef[1] = 0x{linCoef[1].ToString("X2")},linCoef[2] = 0x{linCoef[2].ToString("X2")}," +
+            AddLog(ch, $"Linearity Coefficients : " +
+                $"linCoef[0] = 0x{linCoef[0].ToString("X2")},linCoef[1] = 0x{linCoef[1].ToString("X2")},linCoef[2] = 0x{linCoef[2].ToString("X2")}," +
                 $"linCoef[3] = 0x{linCoef[3].ToString("X2")},linCoef[4] = 0x{linCoef[4].ToString("X2")},linCoef[5] = 0x{linCoef[5].ToString("X2")}," +
                 $"linCoef[6] = 0x{linCoef[6].ToString("X2")},linCoef[7] = 0x{linCoef[7].ToString("X2")},linCoef[8] = 0x{linCoef[8].ToString("X2")}," +
                 $"linCoef[9] = 0x{linCoef[9].ToString("X2")},linCoef[10] = 0x{linCoef[10].ToString("X2")},linCoef[11] = 0x{linCoef[11].ToString("X2")}," +
@@ -3526,18 +3553,20 @@ namespace FZ4P
             DrvIC.LiearCompWrite_New(axis, TypeCollection);
 
             // Linear Compensation Read & Compare
-            int[] readCompValue = new int[TypeCollection.Count];
+            /*int[]*/ readCompValue = new int[TypeCollection.Count];
 
             bool result = DrvIC.LiearCompRead_New(ch, axis, TypeCollection, ref readCompValue);
 
-            AddLog(ch, $"readCompValue[0] = 0x{readCompValue[0].ToString("X2")},readCompValue[1] = 0x{readCompValue[1].ToString("X2")},readCompValue[2] = 0x{readCompValue[2].ToString("X2")}," +
-                        $"readCompValue[3] = 0x{readCompValue[3].ToString("X2")},readCompValue[4] = 0x{readCompValue[4].ToString("X2")},readCompValue[5] = 0x{readCompValue[5].ToString("X2")}," +
-                        $"readCompValue[6] = 0x{readCompValue[6].ToString("X2")},readCompValue[7] = 0x{readCompValue[7].ToString("X2")},readCompValue[8] = 0x{readCompValue[8].ToString("X2")}," +
-                        $"readCompValue[9] = 0x{readCompValue[9].ToString("X2")},readCompValue[10] = 0x{readCompValue[10].ToString("X2")},readCompValue[11] = 0x{readCompValue[11].ToString("X2")}," +
-                        $"readCompValue[12] = 0x{readCompValue[12].ToString("X2")}");
+            AddLog(ch, $"Linearity Write After Log" +
+                $"readCompValue[0] = 0x{readCompValue[0].ToString("X2")},readCompValue[1] = 0x{readCompValue[1].ToString("X2")},readCompValue[2] = 0x{readCompValue[2].ToString("X2")}," +
+                $"readCompValue[3] = 0x{readCompValue[3].ToString("X2")},readCompValue[4] = 0x{readCompValue[4].ToString("X2")},readCompValue[5] = 0x{readCompValue[5].ToString("X2")}," +
+                $"readCompValue[6] = 0x{readCompValue[6].ToString("X2")},readCompValue[7] = 0x{readCompValue[7].ToString("X2")},readCompValue[8] = 0x{readCompValue[8].ToString("X2")}," +
+                $"readCompValue[9] = 0x{readCompValue[9].ToString("X2")},readCompValue[10] = 0x{readCompValue[10].ToString("X2")},readCompValue[11] = 0x{readCompValue[11].ToString("X2")}," +
+                $"readCompValue[12] = 0x{readCompValue[12].ToString("X2")}");
             
             if(!result)
             {
+                DrvIC.OISOnOff_MCU(ch, false);
                 AddLog(ch, "OIS Linearity comp. Write & Read UnMatch.");
                 return false;
             }
