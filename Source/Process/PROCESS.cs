@@ -1507,6 +1507,8 @@ namespace FZ4P
                     }
                     LEDs_All_On(port, false);
 
+
+
                     double ellipse = (double)sw.ElapsedMilliseconds / 1000;
                     sw.Stop();
                     if(bAutoCountFlg)
@@ -1533,7 +1535,19 @@ namespace FZ4P
 
                     if (!SuddenStop)
                     {
-                        if(LoopCnt > 1)
+
+                        // Version info. 생성
+                        var Version = STATIC.MCUH503.GetVersionChecked(AxisTypeDW.AxisX);
+
+                        int Year = 2020 + ((Version >> 12) & 0x0F);
+                        int Month = (Version >> 8) & 0x0F;
+                        int Day = Version & 0x1F;
+                        int Build = (Version >> 5) & 0x07;
+
+
+                        if (Option.OISTYPE_AKM) AddLog(ch, $"AKM FW Version : Year : {Year}, Month : {Month}, Day : {Day}, Version :{Version.ToString("X4")}");
+
+                        if (LoopCnt > 1)
                         {
                             if (errMsg[0] == "" && PassFails[0].FirstFailIndex == 0)
                             {
@@ -1562,10 +1576,6 @@ namespace FZ4P
                                     }
 
                                 }
-
-                                var Version = STATIC.MCUH503.GetVersionChecked(AxisTypeDW.AxisX).ToString("X4");
-
-                                if (Option.OISTYPE_AKM) AddLog(ch, $"AKM FW Version : {Version}");
 
                                 WriteResult(port);
                                 SaveLogData();
@@ -1599,10 +1609,6 @@ namespace FZ4P
                                         }
 
                                     }
-
-                                    var Version = STATIC.MCUH503.GetVersionChecked(AxisTypeDW.AxisX).ToString("X4");
-
-                                    if (Option.OISTYPE_AKM) AddLog(ch, $"AKM FW Version : {Version}");
 
                                     WriteResult(port);
                                     SaveLogData();
@@ -1644,9 +1650,6 @@ namespace FZ4P
                                 }
 
                             }
-                            var Version = STATIC.MCUH503.GetVersionChecked(AxisTypeDW.AxisX).ToString("X4");
-
-                            if (Option.OISTYPE_AKM) AddLog(ch, $"AKM FW Version : {Version}");
 
                             WriteResult(port);
                             SaveLogData();

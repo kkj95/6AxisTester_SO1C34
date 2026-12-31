@@ -158,9 +158,33 @@ namespace FZ4P.DriverIc.OISIC
         public int OIS_MID_CODE { get; set; } = 4095;
         public int OIS_MAX_CODE { get; set; } = 8191;
 
+        public void SettingMode(int axis)
+        {
+            var SlaveID = (byte)(GetAxisTypeID((AxisTypeDW)axis) << 1);
+
+            // 축 선택
+            _controls.WriteByte(OISMCU_Addr, 0x80, 1, SlaveID);
+
+            // Setting Mode ON
+            _controls.WriteByte(OISMCU_Addr, 0x81, 1, 0xAE);
+            _controls.WriteByte(OISMCU_Addr, 0x82, 1, 0x3B);
+            _controls.WriteByte(OISMCU_Addr, 0x83, 1, 0x00);
+            _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x01);
+
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+
+            while (_controls.ReadByte(OISMCU_Addr, 0x84, 1) != 0x00)
+            {
+                if (sw.ElapsedMilliseconds >= 100)
+                    throw new TimeoutException("Setting Mode Timeout");
+
+                Thread.Sleep(1);
+            }
+        }
+
         public void LiearCompWrite_New(int axis, List<int> CompValue)
         {
-            var SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+            var SlaveID = (byte)(GetAxisTypeID((AxisTypeDW)axis) << 1);
             //var SlaveID = (byte)(GetAxisTypeID((AxisTypeDW)axis) << 1);
 
             //var mcu = (GetAxisTypeID(AxisTypeDW.MCU);
@@ -206,14 +230,14 @@ namespace FZ4P.DriverIc.OISIC
         {
             bool bResult = true;
 
-            var SlaveID = GetAxisTypeID((AxisTypeDW)axis);
+            var SlaveID = (byte)(GetAxisTypeID((AxisTypeDW)axis) << 1) ;
             var mcu = GetAxisTypeID(AxisTypeDW.MCU);
 
             readCompvalue = new int[CompValue.Count];
 
             for (int i = 0; i < CompValue.Count; i++)
             {
-                int addr = (int)RegisterMap7326.START_LINEARCOMP_REIGSTER + i;
+                int addr = (int)RegisterMap7326.START_LINEARCOMP_REIGSTER_MCU + i;
 
                 // 축 선택
                 _controls.WriteByte(mcu, 0x80, 1, (byte)SlaveID);
@@ -334,9 +358,13 @@ namespace FZ4P.DriverIc.OISIC
             var targetBufferY1 = (moveY >> 8) & 0xFF;
             var targetBufferY2 = (moveY) & 0xFF;
 
-            _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)OISX_Addr);  // MCU X축 선택
+            var SlaveXID = (byte)OISX_Addr << 1;
 
-            if ((byte)OISX_Addr != _controls.ReadByte(OISMCU_Addr, 0x80, 1))  // 디버깅용 끝나면 지울것
+            var SlaveYID = (byte)OISY_Addr << 1;
+
+            _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)SlaveXID);  // MCU X축 선택
+
+            if ((byte)SlaveXID != _controls.ReadByte(OISMCU_Addr, 0x80, 1))  // 디버깅용 끝나면 지울것
             {
                 return;
             }
@@ -348,11 +376,11 @@ namespace FZ4P.DriverIc.OISIC
 
             _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x02);  // 실행
 
-            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var swX = System.Diagnostics.Stopwatch.StartNew();
 
             while (_controls.ReadByte(OISMCU_Addr, 0x84, 1) != 0x00)
             {
-                if (sw.ElapsedMilliseconds >= 100)
+                if (swX.ElapsedMilliseconds >= 100)
                 {
                     throw new TimeoutException("MCU OIS Move Timeout");
                 }
@@ -360,9 +388,9 @@ namespace FZ4P.DriverIc.OISIC
                 Thread.Sleep(1);
             }
 
-            _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)OISY_Addr);  // MCU Y축 선택
+            _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)SlaveYID);  // MCU Y축 선택
 
-            if ((byte)OISY_Addr != _controls.ReadByte(OISMCU_Addr, 0x80, 1))  // 디버깅용 끝나면 지울것
+            if ((byte)SlaveYID != _controls.ReadByte(OISMCU_Addr, 0x80, 1))  // 디버깅용 끝나면 지울것
             {
                 return;
             }
@@ -374,11 +402,11 @@ namespace FZ4P.DriverIc.OISIC
 
             _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x02);  // 실행
 
-            sw = System.Diagnostics.Stopwatch.StartNew();
+            var swY = System.Diagnostics.Stopwatch.StartNew();
 
             while (_controls.ReadByte(OISMCU_Addr, 0x84, 1) != 0x00)
             {
-                if (sw.ElapsedMilliseconds >= 100)
+                if (swY.ElapsedMilliseconds >= 100)
                 {
                     throw new TimeoutException("MCU OIS Move Timeout");
                 }
@@ -415,6 +443,8 @@ namespace FZ4P.DriverIc.OISIC
             if (isOn)
             {
                 _controls.WriteByte(OISMCU_Addr, 0x00, 1, 0x3D);
+                //Thread.Sleep(20);
+                //var bribgecheck = _controls.ReadByte(OISMCU_Addr, 0x00, 1);
             }
             else
             {
@@ -440,22 +470,37 @@ namespace FZ4P.DriverIc.OISIC
         {
             short ReadData = 0x0000;
 
-            int SlaveID = GetAxisTypeID((AxisTypeDW)axis);
-            
-            _controls.WriteByte(OISMCU_Addr, 0x80, 1, (byte)SlaveID);  // 축 선택
+            var SlaveID = (byte)(GetAxisTypeID((AxisTypeDW)axis) << 1);
 
-            _controls.WriteByte(OISMCU_Addr, 0x81, 1, (byte)RegisterMap7326.POSITION_READ_LOW);  // 읽을 레지스트리 지정
 
-            _controls.WriteByte(OISMCU_Addr, (byte)RegisterMap7326.POSITION_READ_LOW, 1, 0x20);  // 해당 레지스트리 읽기 실행
+            _controls.WriteByte(OISMCU_Addr, 0x80, 1, SlaveID);
+            _controls.WriteByte(OISMCU_Addr, 0x81, 1, (byte)RegisterMap7326.POSITION_READ_LOW);
+            //_controls.WriteByte(OISMCU_Addr, 0x82, 1, 0x00);
+            //_controls.WriteByte(OISMCU_Addr, 0x83, 1, 0x00);
+            _controls.WriteByte(OISMCU_Addr, 0x84, 1, 0x20);
+
+
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+
+            while (_controls.ReadByte(OISMCU_Addr, 0x84, 1) != 0x00)
+            {
+                if (sw.ElapsedMilliseconds >= 100)
+                {
+                    throw new TimeoutException("MCU Hall Low Read Timeout");
+                }
+
+                Thread.Sleep(1);
+            }
 
             var Low = _controls.ReadByte(OISMCU_Addr, 0x85, 1);
             var High = _controls.ReadByte(OISMCU_Addr, 0x86, 1);
+
 
             var Wrod = (High << 8) | Low;
 
             ReadData = (short)(Wrod >> 3);
 
-            return (short)ReadData;
+            return ReadData;
         }
 
         public short ReadOISHall(int ch, int axis, int mode)

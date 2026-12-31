@@ -115,7 +115,7 @@ namespace FZ4P
         {
             // Initialize output data
             for (int i = 0; i < NUM_COEF; i++) { linCoef[i] = 0; }
-            resError = PRE_ERROR;
+            resError = 0;  // PRE_ERROR
 
             ringBufLinComp lineData = new ringBufLinComp();                            // Ring buffer for input data processing
 
@@ -169,15 +169,17 @@ namespace FZ4P
             if (CalINL2(sarrX13, sarrY13, snorX, snorY, sarrIDEAL, sarrIdeal, sarrINL2, sarrLin2, sarrInl2, sarrRegCoef2, spPos, snPos, smaxX, sminX, smaxY, sminY, sarrLin1, 1) != 0) { return ERROR_CALINL2; }
 
             // Residual INL2 Error
-            resError = 0;
+            float Error = 0;
+             
             for (int i = 0; i < MAX_NUM_DATA; i++)
             {
-                if (AKM_Abs(sarrINL2[i]) > resError) { resError = AKM_Abs(sarrINL2[i]); }
+                if (AKM_Abs(sarrINL2[i]) > Error) { Error = AKM_Abs(sarrINL2[i]); }
             }
 
             // Register Address
             ConvReg(sarrRegCoef1, sarrRegCoef2, linCoef);
-            return 0; 
+
+            return 0;
         }
 
         /// ***********************************************************************
