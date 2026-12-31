@@ -587,7 +587,14 @@ namespace FZ4P.UI
 
         private void btn_VerserChecked_Click(object sender, EventArgs e)
         {
-            FW_Version = "0x" + _i2CToI3C.GetVersionChecked(AxisTypeDW.AxisX).ToString("X4");
+            //FW_Version = "0x" + _i2CToI3C.GetVersionChecked(AxisTypeDW.AxisX).ToString("X4");
+            var version  =  _i2CToI3C.GetVersionChecked(AxisTypeDW.AxisX);
+
+            int Year = 2020 + ((version >> 12) & 0x0F);
+            int Month = (version >> 8) & 0x0F;
+            int Day = version & 0x1F;
+
+            FW_Version = $"{Year}-{Month}-{Day}, Build : 0x{version.ToString("X4")}";
         }
 
         private void button3_Click(object sender, EventArgs e)
